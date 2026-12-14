@@ -6,7 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0816">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="Our World">
+<meta property="og:image" content="https://yla-gym.github.io/our-world/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -93,7 +96,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
   </div>
   <div class="stage">
     <div class="ground"></div>
-    <button class="who c" id="cw" aria-label="الغراب">
+    <button class="who c" id="cw" aria-label="نبيل">
       <svg viewBox="0 0 120 130" aria-hidden="true">
         <ellipse cx="60" cy="86" rx="34" ry="32" fill="#1a1030"/>
         <path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#120a24"/>
@@ -104,7 +107,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
         <path d="M40 112 L40 124 M70 112 L70 124" stroke="#f5a524" stroke-width="4" stroke-linecap="round"/>
         <ellipse cx="58" cy="92" rx="18" ry="16" fill="#35205f" opacity=".6"/>
       </svg>
-      <span id="n1">الغراب</span>
+      <span id="n1">نبيل</span>
     </button>
     <button class="who r" id="rw" aria-label="الراكون">
       <svg viewBox="0 0 120 130" aria-hidden="true">
@@ -156,7 +159,7 @@ function show(id){['login','home'].forEach(x=>$(x).classList.toggle('on',x===id)
 async function enter(session){
   show('home');
   const {data:ps}=await sb.from('profiles').select('*');
-  (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'الغراب';
+  (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'نبيل';
                         if(p.character==='raccoon') $('n2').textContent=p.display_name||'نورا'; });
   const me=(ps||[]).find(p=>p.id===session.user.id);
   $('adm').classList.toggle('on',me&&me.role==='admin');
