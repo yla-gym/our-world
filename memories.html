@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ذكريات - Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0816">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d0816;--plum:#2a1646;--glow:#8b5cf6;--moon:#e9defa;--rose:#f0a6ca;--mute:#a794c9;
+ --head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(70% 30% at 50% 0,rgba(139,92,246,.25),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);
+ display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #2b1a4d;background:rgba(13,8,22,.9)}
+.bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
+.hd b{font-family:var(--head);font-size:1.3rem}
+.hd small{color:var(--mute);margin-inline-start:auto}
+.tabs{display:flex;gap:8px;padding:12px 14px 4px}
+.tabs button{flex:1;padding:9px 6px;border-radius:14px;background:rgba(42,22,70,.6);border:1px solid #4b2f7a;font-family:var(--head);font-size:.95rem}
+.tabs button.on{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:transparent}
+#scroll{flex:1;overflow-y:auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#grid button{aspect-ratio:1;border-radius:12px;overflow:hidden;background:#22123f;padding:0}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#empty{display:none;text-align:center;color:var(--mute);margin-top:60px;line-height:1.8;padding:0 20px}
+#add{position:fixed;inset-inline-start:18px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:14px 22px;border-radius:30px;background:linear-gradient(135deg,#7c3aed,#a855f7);font-family:var(--head);font-size:1.05rem;box-shadow:0 6px 20px rgba(124,58,237,.45)}
+#msg{position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;color:var(--mute);font-size:.9rem;pointer-events:none}
+#lb{display:none;position:fixed;inset:0;background:rgba(5,3,10,.96);z-index:10;flex-direction:column;align-items:center;justify-content:center}
+#lb.on2{display:flex}
+#lb img{max-width:100%;max-height:80dvh;object-fit:contain}
+#lb .bar{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lb .bar button{font-size:1rem;padding:8px 16px;border-radius:14px;background:rgba(42,22,70,.8)}
+#lb .bar span{color:var(--mute);font-size:.9rem;flex:1;text-align:center}
+#dl{display:none;color:#fca5a5}
+#dl.on2{display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="hd"><a class="bk" href="chat.html" aria-label="رجوع">›</a><b>ذكريات</b><small id="ct"></small></div>
+<div class="tabs"><button id="t0" class="on">الكل</button><button id="t1">مني</button><button id="t2">منها</button></div>
+<div id="scroll">
+  <div id="grid"></div>
+  <div id="empty"></div>
+</div>
+<div id="msg"></div>
+<button id="add">＋ أضف صور</button>
+<input type="file" id="fl" accept="image/*" multiple hidden>
+<div id="lb">
+  <div class="bar"><button id="dl">حذف</button><span id="cap"></span><button id="cx">إغلاق ✕</button></div>
+  <img id="big" alt="">
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
+const $=id=>document.getElementById(id);
+let me,other,rows=[],tab=0,rid=0,cur=null;
+const urls={};
+const oname=()=>(other&&other.display_name)||'حبيبي';
+
+function setTab(t){
+  tab=t;
+  [0,1,2].forEach(i=>$('t'+i).classList.toggle('on',i===t));
+  render();
+}
+[0,1,2].forEach(i=>$('t'+i).onclick=()=>setTab(i));
+
+async function render(){
+  const my=++rid;
+  const list=rows.filter(r=>tab===0||(tab===1?r.uploader===me:r.uploader!==me));
+  $('ct').textContent=list.length?list.length+' صورة':'';
+  const g=$('grid');g.innerHTML='';
+  const em=$('empty');
+  if(!list.length){
+    em.style.display='block';
+    em.textContent=tab===0?'لسه مفيش ذكريات. اضغط "أضف صور" وابدأ 🖤':tab===1?'لسه ما ضفتش صور.':'لسه '+oname()+' ما ضافتش صور.';
+    return;
+  }
+  em.style.display='none';
+  const need=list.map(r=>r.path).filter(p=>!urls[p]);
+  if(need.length){
+    const {data}=await sb.storage.from('memories').createSignedUrls(need,3600);
+    (data||[]).forEach(d=>{if(d.signedUrl)urls[d.path]=d.signedUrl});
+  }
+  if(my!==rid)return;
+  list.forEach(r=>{
+    const u=urls[r.path];if(!u)return;
+    const b=document.createElement('button');
+    const i=document.createElement('img');i.loading='lazy';i.src=u;i.alt='';
+    b.appendChild(i);b.onclick=()=>openLb(r,u);
+    g.appendChild(b);
+  });
+}
+
+function openLb(r,u){
+  cur=r;
+  const d=new Date(r.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  $('cap').textContent=(r.uploader===me?'إنت':oname())+' · '+d;
+  $('dl').classList.toggle('on2',r.uploader===me);
+  $('big').src=u;
+  $('lb').classList.add('on2');
+}
+$('cx').onclick=()=>{$('lb').classList.remove('on2');$('big').removeAttribute('src');cur=null};
+$('lb').addEventListener('click',e=>{if(e.target===$('lb'))$('cx').click()});
+$('dl').onclick=async()=>{
+  if(!cur||cur.uploader!==me)return;
+  if(!confirm('تحذف الصورة دي؟'))return;
+  const r=cur;$('cx').click();
+  await sb.storage.from('memories').remove([r.path]);
+  const {error}=await sb.from('memories').delete().eq('id',r.id);
+  if(error){alert('تعذر الحذف.');return}
+  rows=rows.filter(x=>x.id!==r.id);render();
+};
+
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    if(b)return b;
+  }catch(e){}
+  return file;
+}
+$('add').onclick=()=>$('fl').click();
+$('fl').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const m=$('msg');let ok=0;
+  for(let i=0;i<files.length;i++){
+    m.textContent='جاري الرفع '+(i+1)+' / '+files.length+'…';
+    const blob=await shrink(files[i]);
+    const path=`${me}/${Date.now()}-${i}.jpg`;
+    const {error:e1}=await sb.storage.from('memories').upload(path,blob,{contentType:blob.type||'image/jpeg'});
+    if(e1)continue;
+    const {data,error:e2}=await sb.from('memories').insert({path}).select().single();
+    if(e2){await sb.storage.from('memories').remove([path]);continue}
+    rows.unshift(data);ok++;
+  }
+  m.textContent=ok===files.length?'':'اترفع '+ok+' من '+files.length+' صور.';
+  if(ok<files.length)setTimeout(()=>{m.textContent=''},4000);
+  render();
+};
+
+async function load(){
+  const {data,error}=await sb.from('memories').select('*').order('created_at',{ascending:false});
+  if(error){$('empty').style.display='block';$('empty').textContent='محتاج تجهيز قاعدة البيانات الأول (خطوة Supabase).';return}
+  rows=data||[];
+  render();
+}
+async function init(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  me=session.user.id;
+  const {data:ps}=await sb.from('profiles').select('*');
+  other=(ps||[]).find(p=>p.id!==me);
+  load();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()});
+init();
+</script>
+<script src="ring.js"></script>
+</body>
+</html>
