@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #2b1a4d;background:rgba(13,8,22,.9)}
 .bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
 .hd b{font-family:var(--head);font-size:1.2rem;display:block}
+.cl{font-size:1.5rem;text-decoration:none;padding:6px 8px}
 .hd small{color:var(--mute);font-size:.8rem}
 .on{color:#86efac!important}
 #list{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
@@ -53,7 +54,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div></div>
+<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
 <div id="emo"></div>
@@ -241,5 +242,6 @@ async function init(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';markRead();ping()}else ping()});
 init();
 </script>
+<script src="ring.js"></script>
 </body>
 </html>

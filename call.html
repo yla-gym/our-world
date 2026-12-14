@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مكالمة - Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0816">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d0816;--moon:#e9defa;--mute:#a794c9;--head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(70% 45% at 50% 20%,rgba(139,92,246,.35),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);height:100dvh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#rv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+body.vid #rv{display:block}
+body.aud #rv{display:block;width:1px;height:1px;opacity:0}
+#lv{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid rgba(139,92,246,.7);background:#000;transform:scaleX(-1);z-index:3;display:none}
+body.vid #lv{display:block}
+#lv.back{transform:none}
+#info{position:fixed;top:0;left:0;right:0;text-align:center;padding:calc(70px + env(safe-area-inset-top)) 20px 0;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}
+body.vid #info{padding-top:calc(20px + env(safe-area-inset-top))}
+#info b{font-family:var(--head);font-size:2rem;font-weight:500;display:block}
+#st{color:var(--mute);margin-top:6px;font-size:1.05rem}
+#av{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);font-size:5.5rem;width:170px;height:170px;border-radius:50%;display:none;align-items:center;justify-content:center;background:#2a1646;box-shadow:0 0 70px rgba(139,92,246,.6)}
+body.aud #av{display:flex;animation:pu 2.4s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:0 0 100px rgba(139,92,246,.9)}}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:16px 12px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;z-index:4;background:linear-gradient(transparent,rgba(13,8,22,.85))}
+#bar button{width:58px;height:58px;border-radius:50%;font-size:1.5rem;background:rgba(75,47,122,.85)}
+#bar button.off{background:#fff;color:#111}
+#bar #en{background:#dc2626}
+#pl{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;padding:14px 22px;border-radius:14px;background:#7c3aed;color:#fff;display:none}
+body.aud #cm,body.aud #fp{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body class="aud">
+<video id="rv" autoplay playsinline></video>
+<div id="av">🖤</div>
+<video id="lv" autoplay playsinline muted></video>
+<div id="info"><b id="nm">…</b><div id="st">جاري التحضير…</div></div>
+<button id="pl">اضغط لتشغيل الصوت</button>
+<div id="bar">
+  <button id="mu" aria-label="كتم الميكروفون">🎙️</button>
+  <button id="cm" aria-label="الكاميرا">📷</button>
+  <button id="sp" aria-label="السماعة">🔊</button>
+  <button id="fp" aria-label="تبديل الكاميرا">🔄</button>
+  <button id="en" aria-label="إنهاء">📵</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
+/* خوادم الاتصال. TURN العام تحت ممكن يكون بطيء أو غير مضمون،
+   لو المكالمات فشلت بين شبكتين مختلفتين، حط هنا مفاتيح TURN مجانية من metered.ca */
+const ICE=[
+  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
+];
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const role=q.get('role')==='callee'?'callee':'caller';
+const type=q.get('type')==='video'?'video':'audio';
+document.body.className=type==='video'?'vid':'aud';
+let me,other,ch,pc,local,facing='user',pend=[],remoteSet=false,started=false,ended=false,inviteT,noAnsT,tmT,wake;
+
+const setSt=t=>$('st').textContent=t;
+const send=(event,payload={})=>ch.send({type:'broadcast',event,payload});
+
+async function media(){
+  try{
+    local=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:true,noiseSuppression:true},
+      video:type==='video'?{facingMode:facing}:false});
+  }catch(e){
+    setSt('اسمح بالميكروفون'+(type==='video'?' والكاميرا':'')+' من إعدادات المتصفح');
+    throw e;
+  }
+  $('lv').srcObject=local;
+}
+function play(){const r=$('rv');const p=r.play();if(p)p.then(()=>{$('pl').style.display='none'}).catch(()=>{$('pl').style.display='block'})}
+$('pl').onclick=play;
+
+function makePc(){
+  pc=new RTCPeerConnection({iceServers:ICE});
+  local.getTracks().forEach(t=>pc.addTrack(t,local));
+  pc.onicecandidate=e=>{if(e.candidate)send('ice',{c:e.candidate.toJSON()})};
+  pc.ontrack=e=>{$('rv').srcObject=e.streams[0];play()};
+  pc.onconnectionstatechange=()=>{
+    const s=pc.connectionState;
+    if(s==='connected'){
+      setSt('0:00');clearInterval(tmT);const t0=Date.now();
+      tmT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);setSt(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))},1000);
+    }else if(s==='connecting')setSt('جاري الربط…');
+    else if(s==='disconnected')setSt('الاتصال ضعيف…');
+    else if(s==='failed'){clearInterval(tmT);setSt('فشل الاتصال. جرّب تاني أو غيّر الشبكة.')}
+  };
+}
+async function flush(){remoteSet=true;for(const c of pend){try{await pc.addIceCandidate(c)}catch(e){}}pend=[]}
+
+function finish(msg){
+  if(ended)return;ended=true;
+  clearInterval(inviteT);clearTimeout(noAnsT);clearInterval(tmT);
+  try{local&&local.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{pc&&pc.close()}catch(e){}
+  try{wake&&wake.release()}catch(e){}
+  setSt(msg);setTimeout(()=>location.replace('index.html'),1400);
+}
+function hangup(){
+  if(ended)return;
+  try{send('cancel');send('hangup')}catch(e){}
+  finish('انتهت المكالمة');
+}
+$('en').onclick=hangup;
+window.addEventListener('pagehide',()=>{if(!ended){try{send('hangup')}catch(e){}}});
+
+$('mu').onclick=()=>{
+  const t=local.getAudioTracks()[0];if(!t)return;
+  t.enabled=!t.enabled;$('mu').classList.toggle('off',!t.enabled);$('mu').textContent=t.enabled?'🎙️':'🔇';
+};
+$('cm').onclick=()=>{
+  const t=local.getVideoTracks()[0];if(!t)return;
+  t.enabled=!t.enabled;$('cm').classList.toggle('off',!t.enabled);$('cm').textContent=t.enabled?'📷':'🚫';
+};
+$('sp').onclick=()=>{
+  const r=$('rv');r.muted=!r.muted;$('sp').classList.toggle('off',r.muted);$('sp').textContent=r.muted?'🔈':'🔊';
+};
+$('fp').onclick=async()=>{
+  try{
+    facing=facing==='user'?'environment':'user';
+    local.getVideoTracks().forEach(t=>{t.stop();local.removeTrack(t)});
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+    const nt=s.getVideoTracks()[0];
+    const sender=pc.getSenders().find(x=>x.track&&x.track.kind==='video'||x.track===null);
+    if(sender)await sender.replaceTrack(nt);
+    local.addTrack(nt);$('lv').srcObject=local;
+    $('lv').classList.toggle('back',facing==='environment');
+  }catch(e){setSt('تعذر تبديل الكاميرا')}
+};
+
+async function init(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  me=session.user.id;
+  const {data:ps}=await sb.from('profiles').select('id,display_name');
+  other=(ps||[]).find(p=>p.id!==me);
+  if(!other){setSt('الطرف الآخر لسه ما سجّلش');return}
+  $('nm').textContent=other.display_name||'حبيبي';
+  await media();
+  makePc();
+  try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+
+  ch=sb.channel('call-'+[me,other.id].sort().join(''),{config:{broadcast:{self:false}}});
+  ch.on('broadcast',{event:'ready'},async()=>{
+      if(role!=='caller'||started)return;started=true;
+      clearInterval(inviteT);clearTimeout(noAnsT);setSt('جاري الربط…');
+      const o=await pc.createOffer();await pc.setLocalDescription(o);
+      send('offer',{sdp:pc.localDescription});
+  })
+  .on('broadcast',{event:'offer'},async({payload})=>{
+      if(role!=='callee')return;
+      await pc.setRemoteDescription(payload.sdp);await flush();
+      const a=await pc.createAnswer();await pc.setLocalDescription(a);
+      send('answer',{sdp:pc.localDescription});
+  })
+  .on('broadcast',{event:'answer'},async({payload})=>{
+      if(role!=='caller')return;
+      await pc.setRemoteDescription(payload.sdp);await flush();
+  })
+  .on('broadcast',{event:'ice'},async({payload})=>{
+      if(remoteSet){try{await pc.addIceCandidate(payload.c)}catch(e){}}else pend.push(payload.c);
+  })
+  .on('broadcast',{event:'hangup'},()=>finish('انتهت المكالمة'))
+  .on('broadcast',{event:'decline'},()=>finish('تم رفض المكالمة'))
+  .subscribe(s=>{
+    if(s!=='SUBSCRIBED')return;
+    if(role==='callee'){setSt('جاري الربط…');send('ready')}
+    else{
+      setSt('جاري الاتصال…');
+      const inv=()=>send('invite',{type});
+      inv();inviteT=setInterval(inv,2500);
+      noAnsT=setTimeout(()=>{try{send('cancel')}catch(e){}finish('ما ردش')},45000);
+    }
+  });
+}
+init().catch(()=>{});
+</script>
+</body>
+</html>

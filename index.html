@@ -134,6 +134,8 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
     </div>
   </section>
   <a class="nav" href="chat.html">💬 الشات</a>
+  <a class="nav" href="call.html?role=caller&type=audio" style="margin-top:12px">📞 مكالمة صوتية</a>
+  <a class="nav" href="call.html?role=caller&type=video" style="margin-top:12px">🎥 مكالمة فيديو</a>
   <section class="admin" id="adm">
     <input type="datetime-local" id="dt" aria-label="تاريخ بداية العلاقة">
     <button class="ghost" id="sv">حفظ تاريخ البداية</button>
@@ -199,5 +201,6 @@ sb.auth.onAuthStateChange((ev,session)=>{ session?enter(session):(clearInterval(
 sb.auth.getSession().then(({data})=>{ if(!data.session) show('login') });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
+<script src="ring.js"></script>
 </body>
 </html>
