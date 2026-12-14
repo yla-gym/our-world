@@ -61,10 +61,12 @@ const q=new URLSearchParams(location.search);
 const role=q.get('role')==='callee'?'callee':'caller';
 const type=q.get('type')==='video'?'video':'audio';
 document.body.className=type==='video'?'vid':'aud';
-let me,other,ch,pc,local,facing='user',pend=[],remoteSet=false,started=false,ended=false,inviteT,noAnsT,tmT,wake;
+let me,other,ch,pc,local,facing='user',pend=[],remoteSet=false,started=false,ended=false,inviteT,noAnsT,tmT,wake,pushT;
 
 const setSt=t=>$('st').textContent=t;
 const send=(event,payload={})=>ch.send({type:'broadcast',event,payload});
+/* إشعار للموبايل لو الطرف التاني مقفول الموقع عنده */
+function pushCall(){try{sb.functions.invoke('call-push',{body:{type}}).catch(()=>{})}catch(e){}}
 
 async function media(){
   try{
@@ -99,7 +101,7 @@ async function flush(){remoteSet=true;for(const c of pend){try{await pc.addIceCa
 
 function finish(msg){
   if(ended)return;ended=true;
-  clearInterval(inviteT);clearTimeout(noAnsT);clearInterval(tmT);
+  clearInterval(inviteT);clearInterval(pushT);clearTimeout(noAnsT);clearInterval(tmT);
   try{local&&local.getTracks().forEach(t=>t.stop())}catch(e){}
   try{pc&&pc.close()}catch(e){}
   try{wake&&wake.release()}catch(e){}
@@ -152,7 +154,7 @@ async function init(){
   ch=sb.channel('call-'+[me,other.id].sort().join(''),{config:{broadcast:{self:false}}});
   ch.on('broadcast',{event:'ready'},async()=>{
       if(role!=='caller'||started)return;started=true;
-      clearInterval(inviteT);clearTimeout(noAnsT);setSt('جاري الربط…');
+      clearInterval(inviteT);clearInterval(pushT);clearTimeout(noAnsT);setSt('جاري الربط…');
       const o=await pc.createOffer();await pc.setLocalDescription(o);
       send('offer',{sdp:pc.localDescription});
   })
@@ -178,6 +180,7 @@ async function init(){
       setSt('جاري الاتصال…');
       const inv=()=>send('invite',{type});
       inv();inviteT=setInterval(inv,2500);
+      pushCall();pushT=setInterval(pushCall,12000);
       noAnsT=setTimeout(()=>{try{send('cancel')}catch(e){}finish('ما ردش')},45000);
     }
   });

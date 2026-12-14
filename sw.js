@@ -10,7 +10,7 @@ self.addEventListener('push',e=>{
   let d={};try{d=e.data.json()}catch(_){}
   e.waitUntil(self.registration.showNotification(d.title||'Our World',{
     body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',
-    tag:d.tag||'ow',renotify:true,data:{url:d.url||'./'}}));
+    tag:d.tag||'ow',renotify:true,requireInteraction:!!d.sticky,vibrate:d.sticky?[400,200,400,200,400]:undefined,data:{url:d.url||'./'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
