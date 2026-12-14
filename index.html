@@ -6,10 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0816">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:title" content="Our World">
-<meta property="og:image" content="https://yla-gym.github.io/our-world/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,6 +68,13 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
 .admin.on{display:flex}
 .admin input{direction:ltr;text-align:center;max-width:280px}
 .nav{display:block;width:100%;max-width:340px;text-align:center;margin-top:18px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-decoration:none;font-weight:500;font-size:1.05rem;box-shadow:0 8px 30px rgba(139,92,246,.4)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;margin-top:4px}
+.chips button{padding:7px 12px;border-radius:999px;background:rgba(42,22,70,.6);border:1px solid #4b2f7a;font-size:.85rem;color:var(--moon)}
+.chips button.on{background:#7c3aed;border-color:#a855f7}
+.mood{color:var(--rose);font-size:.85rem;min-height:1.2em}
+.pings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:22px}
+.pings button{padding:12px 4px;border-radius:14px;background:rgba(42,22,70,.7);border:1px solid #4b2f7a;font-size:.95rem;color:var(--moon)}
+button.nav{border:0;font:inherit;cursor:pointer;margin-left:auto;margin-right:auto}
 .msg{color:var(--mute);font-size:.9rem;min-height:1.2em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -96,7 +100,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
   </div>
   <div class="stage">
     <div class="ground"></div>
-    <button class="who c" id="cw" aria-label="نبيل">
+    <button class="who c" id="cw" aria-label="الغراب">
       <svg viewBox="0 0 120 130" aria-hidden="true">
         <ellipse cx="60" cy="86" rx="34" ry="32" fill="#1a1030"/>
         <path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#120a24"/>
@@ -107,7 +111,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
         <path d="M40 112 L40 124 M70 112 L70 124" stroke="#f5a524" stroke-width="4" stroke-linecap="round"/>
         <ellipse cx="58" cy="92" rx="18" ry="16" fill="#35205f" opacity=".6"/>
       </svg>
-      <span id="n1">نبيل</span>
+      <span id="n1">الغراب</span><small class="mood" id="m1"></small>
     </button>
     <button class="who r" id="rw" aria-label="الراكون">
       <svg viewBox="0 0 120 130" aria-hidden="true">
@@ -123,9 +127,10 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
         <ellipse cx="59" cy="56" rx="9" ry="7" fill="#e8e5f0"/><ellipse cx="59" cy="53" rx="3.4" ry="2.6" fill="#2d2a3a"/>
         <path d="M44 114 L44 124 M72 114 L72 124" stroke="#2d2a3a" stroke-width="5" stroke-linecap="round"/>
       </svg>
-      <span id="n2">نورا</span>
+      <span id="n2">نورا</span><small class="mood" id="m2"></small>
     </button>
   </div>
+  <div class="chips" id="chips" aria-label="حالتي اليوم"></div>
   <section class="counter" aria-live="off">
     <div class="since">من يوم بدأنا</div>
     <div class="num" id="d">0</div>
@@ -136,10 +141,16 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
       <div><b id="h">0</b><small>ساعة</small></div>
     </div>
   </section>
+  <button class="nav" id="pushbtn" style="margin-top:22px">🔔 فعّل الإشعارات</button>
+  <div class="pings" id="pings">
+    <button data-k="miss">🖤 وحشتني</button><button data-k="hug">🫂 حضن</button><button data-k="love">💜 بحبك</button>
+    <button data-k="surprise">🎁 مفاجأة</button><button data-k="here">👋 أنا هنا</button>
+  </div>
   <a class="nav" href="chat.html">💬 الشات</a>
   <a class="nav" href="call.html?role=caller&type=audio" style="margin-top:12px">📞 مكالمة صوتية</a>
   <a class="nav" href="call.html?role=caller&type=video" style="margin-top:12px">🎥 مكالمة فيديو</a>
-  <a class="nav" href="xo.html" style="margin-top:12px">🎮 لعبة XO</a>
+  <a class="nav" href="memories.html" style="margin-top:12px">📸 صندوق الذكريات</a>
+  <a class="nav" href="letters.html" style="margin-top:12px">💌 رسائل المستقبل</a>
   <section class="admin" id="adm">
     <input type="datetime-local" id="dt" aria-label="تاريخ بداية العلاقة">
     <button class="ghost" id="sv">حفظ تاريخ البداية</button>
@@ -155,29 +166,12 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let start=null,timer=null;
 
-let _inv=false;
-function listenInvites(myId){
-  if(_inv)return;_inv=true;
-  sb.channel('ow-invite').on('broadcast',{event:'xo'},({payload})=>{
-    if(!payload||payload.from===myId)return;
-    const old=document.getElementById('xo-inv');if(old)old.remove();
-    const d=document.createElement('div');d.id='xo-inv';
-    d.style.cssText='position:fixed;z-index:50;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#2a1646;border:1px solid #8b5cf6;color:#e9defa;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit';
-    const t=document.createElement('span');t.style.flex='1';t.textContent=(payload.name||'حبيبي')+' بيدعوك تلعبوا XO 🎮';
-    const a=document.createElement('a');a.href='xo.html?join=1';a.textContent='العب';a.style.cssText='background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-decoration:none;padding:8px 16px;border-radius:12px';
-    const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','إغلاق');x.style.cssText='background:none;border:0;color:#a794c9;font-size:1.1rem;cursor:pointer';
-    x.onclick=()=>d.remove();
-    d.append(t,a,x);document.body.appendChild(d);setTimeout(()=>d.remove(),30000);
-  }).subscribe();
-}
-
 function show(id){['login','home'].forEach(x=>$(x).classList.toggle('on',x===id))}
 
 async function enter(session){
   show('home');
-  listenInvites(session.user.id);
   const {data:ps}=await sb.from('profiles').select('*');
-  (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'نبيل';
+  (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'الغراب';
                         if(p.character==='raccoon') $('n2').textContent=p.display_name||'نورا'; });
   const me=(ps||[]).find(p=>p.id===session.user.id);
   $('adm').classList.toggle('on',me&&me.role==='admin');
@@ -223,5 +217,7 @@ sb.auth.getSession().then(({data})=>{ if(!data.session) show('login') });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="ring.js"></script>
+<script src="home.js"></script>
+<script src="push.js"></script>
 </body>
 </html>
