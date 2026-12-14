@@ -20,7 +20,7 @@
 :root{--night:#0d0816;--plum:#2a1646;--glow:#8b5cf6;--moon:#e9defa;--rose:#f0a6ca;--mute:#a794c9;
  --head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{min-height:100dvh;overflow-x:hidden;touch-action:manipulation;}
 body{background:var(--night);color:var(--moon);font-family:var(--body);overflow-x:hidden;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .sky{position:fixed;inset:0;z-index:-1;background:
