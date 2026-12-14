@@ -263,7 +263,21 @@ async function markRead(){
   await sb.from('messages').update({read_at:t,delivered_at:t}).eq('sender',other.id).is('read_at',null);
 }
 function ping(){if(!document.hidden)sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me)}
-function askNotif(){if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}
+const VAPID='BI-1SQ_pVkzThALvjN7eRIptYVradF2yzriyMfBGvJvwaQxmZbGJkT3o7-JusTowHTJiU1K8nFpYWyJN2aMCMy4';
+function u8(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function askNotif(){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
+    if(Notification.permission==='default')await Notification.requestPermission();
+    if(Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    let s=await reg.pushManager.getSubscription();
+    if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    const j=s.toJSON();
+    await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:me,sub:j});
+  }catch(e){}
+}
 
 async function init(){
   const {data:{session}}=await sb.auth.getSession();
@@ -301,7 +315,7 @@ async function init(){
     }
   })
   .subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track({at:Date.now()})});
-  ping();setInterval(ping,30000);
+  ping();setInterval(ping,30000);askNotif();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';markRead();ping()}else ping()});
 init();
