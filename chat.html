@@ -95,6 +95,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
 const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
+
+let _inv=false;
+function listenInvites(myId){
+  if(_inv)return;_inv=true;
+  sb.channel('ow-invite').on('broadcast',{event:'xo'},({payload})=>{
+    if(!payload||payload.from===myId)return;
+    const old=document.getElementById('xo-inv');if(old)old.remove();
+    const d=document.createElement('div');d.id='xo-inv';
+    d.style.cssText='position:fixed;z-index:50;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#2a1646;border:1px solid #8b5cf6;color:#e9defa;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit';
+    const t=document.createElement('span');t.style.flex='1';t.textContent=(payload.name||'حبيبي')+' بيدعوك تلعبوا XO 🎮';
+    const a=document.createElement('a');a.href='xo.html?join=1';a.textContent='العب';a.style.cssText='background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-decoration:none;padding:8px 16px;border-radius:12px';
+    const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','إغلاق');x.style.cssText='background:none;border:0;color:#a794c9;font-size:1.1rem;cursor:pointer';
+    x.onclick=()=>d.remove();
+    d.append(t,a,x);document.body.appendChild(d);setTimeout(()=>d.remove(),30000);
+  }).subscribe();
+}
 let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,chunks=[],lastTy=0;
 const IMG={crow:'crow.png',raccoon:'raccoon.png'};
 let myChar=null;
@@ -249,6 +265,7 @@ async function init(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){location.replace('index.html');return}
   me=session.user.id;
+  listenInvites(me);
   if(!myChar)$('pick').classList.add('on2');
   const {data:ps}=await sb.from('profiles').select('*');
   other=(ps||[]).find(p=>p.id!==me);

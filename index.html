@@ -139,6 +139,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
   <a class="nav" href="chat.html">💬 الشات</a>
   <a class="nav" href="call.html?role=caller&type=audio" style="margin-top:12px">📞 مكالمة صوتية</a>
   <a class="nav" href="call.html?role=caller&type=video" style="margin-top:12px">🎥 مكالمة فيديو</a>
+  <a class="nav" href="xo.html" style="margin-top:12px">🎮 لعبة XO</a>
   <section class="admin" id="adm">
     <input type="datetime-local" id="dt" aria-label="تاريخ بداية العلاقة">
     <button class="ghost" id="sv">حفظ تاريخ البداية</button>
@@ -154,10 +155,27 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let start=null,timer=null;
 
+let _inv=false;
+function listenInvites(myId){
+  if(_inv)return;_inv=true;
+  sb.channel('ow-invite').on('broadcast',{event:'xo'},({payload})=>{
+    if(!payload||payload.from===myId)return;
+    const old=document.getElementById('xo-inv');if(old)old.remove();
+    const d=document.createElement('div');d.id='xo-inv';
+    d.style.cssText='position:fixed;z-index:50;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#2a1646;border:1px solid #8b5cf6;color:#e9defa;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit';
+    const t=document.createElement('span');t.style.flex='1';t.textContent=(payload.name||'حبيبي')+' بيدعوك تلعبوا XO 🎮';
+    const a=document.createElement('a');a.href='xo.html?join=1';a.textContent='العب';a.style.cssText='background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-decoration:none;padding:8px 16px;border-radius:12px';
+    const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','إغلاق');x.style.cssText='background:none;border:0;color:#a794c9;font-size:1.1rem;cursor:pointer';
+    x.onclick=()=>d.remove();
+    d.append(t,a,x);document.body.appendChild(d);setTimeout(()=>d.remove(),30000);
+  }).subscribe();
+}
+
 function show(id){['login','home'].forEach(x=>$(x).classList.toggle('on',x===id))}
 
 async function enter(session){
   show('home');
+  listenInvites(session.user.id);
   const {data:ps}=await sb.from('profiles').select('*');
   (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'نبيل';
                         if(p.character==='raccoon') $('n2').textContent=p.display_name||'نورا'; });
