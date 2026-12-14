@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0816">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Our World">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d0816;--plum:#2a1646;--glow:#8b5cf6;--moon:#e9defa;--rose:#f0a6ca;--mute:#a794c9;
+ --head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--night);color:var(--moon);font-family:var(--body);overflow-x:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.sky{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(60% 40% at 50% 8%,rgba(139,92,246,.35),transparent 70%),
+ radial-gradient(80% 30% at 50% 100%,rgba(42,22,70,.9),transparent 70%),var(--night)}
+.stars{position:absolute;inset:0;background-image:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),
+ radial-gradient(1.5px 1.5px at 40% 32%,#fff,transparent),radial-gradient(1px 1px at 90% 40%,#fff,transparent),
+ radial-gradient(1px 1px at 22% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 65% 62%,#fff,transparent),
+ radial-gradient(1px 1px at 8% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 90%,#fff,transparent);
+ animation:tw 5s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+.fog{position:absolute;left:-20%;right:-20%;bottom:0;height:35%;background:radial-gradient(50% 100% at 50% 100%,rgba(139,92,246,.18),transparent);filter:blur(20px)}
+.screen{min-height:100%;display:none;flex-direction:column;align-items:center;padding:28px 20px 40px;max-width:480px;margin:auto}
+.screen.on{display:flex}
+h1,.num{font-family:var(--head)}
+.brand{font-family:var(--head);font-size:2.4rem;letter-spacing:.02em;margin-top:8vh}
+.sub{color:var(--mute);margin-top:6px}
+form{width:100%;margin-top:32px;display:grid;gap:14px}
+input{width:100%;padding:15px 16px;border-radius:14px;border:1px solid #4b2f7a;background:rgba(42,22,70,.55);color:var(--moon);font:inherit;font-size:1rem;direction:ltr;text-align:left}
+input:focus,button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;color:#fff}
+.go{padding:15px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#a855f7);font-weight:500;font-size:1.05rem;box-shadow:0 8px 30px rgba(139,92,246,.4)}
+.go:disabled{opacity:.6}
+.err{color:var(--rose);min-height:1.4em;font-size:.95rem}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.ghost{background:rgba(42,22,70,.6);border:1px solid #4b2f7a;border-radius:12px;padding:8px 14px;font-size:.9rem;color:var(--moon)}
+.stage{position:relative;width:100%;height:230px;margin-top:10px;display:flex;justify-content:center;align-items:flex-end;gap:12px}
+.ground{position:absolute;bottom:18px;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#6d3fd1,transparent)}
+.who{background:none;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1;margin-bottom:18px;color:var(--moon)}
+.who svg{width:128px;height:auto;animation:bob 3.2s ease-in-out infinite}
+.who.r svg{animation-delay:-1.6s}
+.who span{font-size:.95rem;color:var(--mute)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.who.hop svg{animation:hop .6s ease-out}
+@keyframes hop{30%{transform:translateY(-34px) rotate(-6deg)}60%{transform:translateY(0) scale(1.05,.95)}}
+.heart{position:fixed;font-size:1.6rem;pointer-events:none;animation:up 1.4s ease-out forwards}
+@keyframes up{to{transform:translateY(-120px);opacity:0}}
+.counter{width:100%;margin-top:14px;text-align:center}
+.since{color:var(--mute);font-size:.95rem}
+.num{font-size:5.6rem;line-height:1;margin-top:6px;color:#fff;text-shadow:0 0 40px rgba(139,92,246,.8)}
+.unit{font-family:var(--head);font-size:1.3rem;color:var(--rose);margin-top:2px}
+.hms{display:flex;justify-content:center;gap:22px;margin-top:18px;direction:ltr}
+.hms div{min-width:60px}
+.hms b{display:block;font-family:var(--head);font-size:1.7rem;font-weight:500}
+.hms small{color:var(--mute);font-size:.8rem}
+.admin{margin-top:26px;width:100%;display:none;gap:10px;flex-direction:column;align-items:center}
+.admin.on{display:flex}
+.admin input{direction:ltr;text-align:center;max-width:280px}
+.msg{color:var(--mute);font-size:.9rem;min-height:1.2em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"><div class="stars"></div><div class="fog"></div></div>
+
+<main id="login" class="screen">
+  <h1 class="brand">Our World</h1>
+  <p class="sub">عالم خاص بينا إحنا الاتنين</p>
+  <form id="lf">
+    <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required>
+    <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+    <button class="go" id="lb">دخول</button>
+    <div class="err" id="le" role="alert"></div>
+  </form>
+</main>
+
+<main id="home" class="screen">
+  <div class="top">
+    <h1 style="font-size:1.5rem">Our World</h1>
+    <button class="ghost" id="out">خروج</button>
+  </div>
+  <div class="stage">
+    <div class="ground"></div>
+    <button class="who c" id="cw" aria-label="الغراب">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <ellipse cx="60" cy="86" rx="34" ry="32" fill="#1a1030"/>
+        <path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#120a24"/>
+        <circle cx="60" cy="46" r="26" fill="#241544"/>
+        <path d="M82 44 L108 52 L82 58Z" fill="#f5a524"/>
+        <circle cx="68" cy="40" r="7" fill="#fff"/><circle cx="70" cy="40" r="3.4" fill="#0d0816"/>
+        <path d="M48 24 Q50 12 56 20" stroke="#241544" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M40 112 L40 124 M70 112 L70 124" stroke="#f5a524" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="58" cy="92" rx="18" ry="16" fill="#35205f" opacity=".6"/>
+      </svg>
+      <span id="n1">الغراب</span>
+    </button>
+    <button class="who r" id="rw" aria-label="الراكون">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <path d="M94 96 Q122 90 116 62 Q112 80 92 84Z" fill="#8c8a9b"/>
+        <path d="M100 90 L108 76 M104 98 L114 86" stroke="#2d2a3a" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="58" cy="88" rx="32" ry="30" fill="#a9a6b8"/>
+        <ellipse cx="58" cy="94" rx="18" ry="18" fill="#dcd9e6"/>
+        <path d="M30 28 L36 8 L52 22Z M88 28 L82 8 L66 22Z" fill="#8c8a9b"/>
+        <circle cx="59" cy="44" r="27" fill="#b4b1c4"/>
+        <path d="M32 40 Q59 28 86 40 Q84 56 70 54 Q59 50 48 54 Q34 56 32 40Z" fill="#2d2a3a"/>
+        <circle cx="48" cy="43" r="4.5" fill="#fff"/><circle cx="70" cy="43" r="4.5" fill="#fff"/>
+        <circle cx="48.5" cy="43.5" r="2.2" fill="#0d0816"/><circle cx="70.5" cy="43.5" r="2.2" fill="#0d0816"/>
+        <ellipse cx="59" cy="56" rx="9" ry="7" fill="#e8e5f0"/><ellipse cx="59" cy="53" rx="3.4" ry="2.6" fill="#2d2a3a"/>
+        <path d="M44 114 L44 124 M72 114 L72 124" stroke="#2d2a3a" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <span id="n2">نورا</span>
+    </button>
+  </div>
+  <section class="counter" aria-live="off">
+    <div class="since">من يوم بدأنا</div>
+    <div class="num" id="d">0</div>
+    <div class="unit">يوم معًا</div>
+    <div class="hms">
+      <div><b id="s">0</b><small>ثانية</small></div>
+      <div><b id="m">0</b><small>دقيقة</small></div>
+      <div><b id="h">0</b><small>ساعة</small></div>
+    </div>
+  </section>
+  <section class="admin" id="adm">
+    <input type="datetime-local" id="dt" aria-label="تاريخ بداية العلاقة">
+    <button class="ghost" id="sv">حفظ تاريخ البداية</button>
+    <div class="msg" id="am"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://vipdiusdtyqgedzrbidu.supabase.co';
+const SB_KEY='sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+let start=null,timer=null;
+
+function show(id){['login','home'].forEach(x=>$(x).classList.toggle('on',x===id))}
+
+async function enter(session){
+  show('home');
+  const {data:ps}=await sb.from('profiles').select('*');
+  (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'الغراب';
+                        if(p.character==='raccoon') $('n2').textContent=p.display_name||'نورا'; });
+  const me=(ps||[]).find(p=>p.id===session.user.id);
+  $('adm').classList.toggle('on',me&&me.role==='admin');
+  const {data:st}=await sb.from('settings').select('love_start').eq('id',1).single();
+  start=st&&st.love_start?new Date(st.love_start):null;
+  if(start){ const l=new Date(start-start.getTimezoneOffset()*60000).toISOString().slice(0,16); $('dt').value=l; }
+  tick(); clearInterval(timer); timer=setInterval(tick,1000);
+}
+function tick(){
+  if(!start){ $('d').textContent='—'; return }
+  let t=Math.max(0,Math.floor((Date.now()-start)/1000));
+  $('d').textContent=Math.floor(t/86400);
+  $('h').textContent=Math.floor(t%86400/3600);
+  $('m').textContent=Math.floor(t%3600/60);
+  $('s').textContent=t%60;
+}
+
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault(); $('le').textContent=''; $('lb').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('lb').disabled=false;
+  if(error) $('le').textContent='البريد أو كلمة المرور غير صحيحة.';
+});
+$('out').onclick=()=>sb.auth.signOut();
+$('sv').onclick=async()=>{
+  const v=$('dt').value; if(!v){$('am').textContent='اختار التاريخ الأول.';return}
+  const {error}=await sb.from('settings').update({love_start:new Date(v).toISOString(),updated_at:new Date().toISOString()}).eq('id',1).select();
+  if(error){$('am').textContent='تعذر الحفظ.';return}
+  start=new Date(v); tick(); $('am').textContent='اتحفظ ✓';
+};
+function pop(btn){
+  btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
+  const r=btn.getBoundingClientRect();
+  for(let i=0;i<3;i++){const h=document.createElement('div');h.className='heart';h.textContent='💜';
+    h.style.left=(r.left+r.width/2+(i-1)*24)+'px';h.style.top=r.top+'px';h.style.animationDelay=(i*.12)+'s';
+    document.body.appendChild(h);setTimeout(()=>h.remove(),1700)}
+}
+$('cw').onclick=e=>pop(e.currentTarget);
+$('rw').onclick=e=>pop(e.currentTarget);
+
+sb.auth.onAuthStateChange((ev,session)=>{ session?enter(session):(clearInterval(timer),show('login')) });
+sb.auth.getSession().then(({data})=>{ if(!data.session) show('login') });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
