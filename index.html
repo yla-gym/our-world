@@ -67,6 +67,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
 .admin{margin-top:26px;width:100%;display:none;gap:10px;flex-direction:column;align-items:center}
 .admin.on{display:flex}
 .admin input{direction:ltr;text-align:center;max-width:280px}
+.nav{display:block;width:100%;max-width:340px;text-align:center;margin-top:18px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-decoration:none;font-weight:500;font-size:1.05rem;box-shadow:0 8px 30px rgba(139,92,246,.4)}
 .msg{color:var(--mute);font-size:.9rem;min-height:1.2em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -132,6 +133,7 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
       <div><b id="h">0</b><small>ساعة</small></div>
     </div>
   </section>
+  <a class="nav" href="chat.html">💬 الشات</a>
   <section class="admin" id="adm">
     <input type="datetime-local" id="dt" aria-label="تاريخ بداية العلاقة">
     <button class="ghost" id="sv">حفظ تاريخ البداية</button>
