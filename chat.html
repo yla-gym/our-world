@@ -273,9 +273,10 @@ async function askNotif(){
     const reg=await navigator.serviceWorker.register('sw.js');
     await navigator.serviceWorker.ready;
     let s=await reg.pushManager.getSubscription();
-    if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    if(s&&localStorage.getItem('ow_pk')!==VAPID){await s.unsubscribe();s=null}
+if(!s){s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});localStorage.setItem('ow_pk',VAPID)}
     const j=s.toJSON();
-    await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:me,sub:j});
+    await sb.from('push_subscriptions').upsert({user_id:me,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
   }catch(e){}
 }
 
