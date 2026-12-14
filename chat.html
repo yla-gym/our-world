@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0816">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
@@ -37,6 +38,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .act{display:none;gap:8px;margin-top:6px}
 .sel .act{display:flex}
 .act button{background:rgba(0,0,0,.35);border-radius:10px;padding:4px 12px;font-size:.85rem}
+#tp{display:none;position:relative;height:0}
+#tp.on2{display:block}
+#tp .in{position:absolute;left:12px;bottom:8px;display:flex;align-items:center;gap:8px;background:#22123f;border-radius:30px;padding:4px 12px 4px 4px;z-index:2;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#tp img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
+.dots{display:flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:bn 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bn{50%{transform:translateY(-4px);opacity:.5}}
+#pick{display:none;position:fixed;inset:0;background:rgba(13,8,22,.97);z-index:10;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center}
+#pick.on2{display:flex}
+#pick h2{font-family:var(--head);font-size:1.5rem}
+#pick .row{display:flex;gap:22px}
+#pick button{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--head);font-size:1.15rem}
+#pick img{width:120px;height:120px;border-radius:50%;border:2px solid #4b2f7a;object-fit:cover}
 #rp{display:none;align-items:center;justify-content:space-between;padding:6px 14px;background:#1b0f33;border-top:1px solid #2b1a4d;font-size:.85rem;color:var(--mute)}
 #rp.on2{display:flex}
 #emo{display:none;flex-wrap:wrap;gap:4px;padding:8px 12px;background:#1b0f33;border-top:1px solid #2b1a4d}
@@ -56,6 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <body>
 <div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
+<div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
 <div id="emo"></div>
 <div class="cmp">
@@ -66,12 +83,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <button id="sd" aria-label="إرسال">➤</button>
 </div>
 <input type="file" id="fl" accept="image/*,video/*" hidden>
+<div id="pick">
+  <h2>إنت مين؟</h2>
+  <div class="row">
+    <button data-c="crow"><img src="crow.png" alt=""><span>الغراب</span></button>
+    <button data-c="raccoon"><img src="raccoon.png" alt=""><span>الراكون</span></button>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
 const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
 let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,chunks=[],lastTy=0;
+const IMG={crow:'crow.png',raccoon:'raccoon.png'};
+let myChar=null;
+try{myChar=localStorage.getItem('ow_char')}catch(e){}
+if(myChar!=='crow'&&myChar!=='raccoon')myChar=null;
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
+  myChar=b.dataset.c;
+  try{localStorage.setItem('ow_char',myChar)}catch(e){}
+  $('pick').classList.remove('on2');
+});
 
 const fmt=d=>new Date(d).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
 const near=()=>{const l=$('list');return l.scrollHeight-l.scrollTop-l.clientHeight<140};
@@ -191,9 +224,18 @@ $('eb').onclick=()=>$('emo').classList.toggle('on2');
 
 function status(){
   const s=$('st');
-  if(Date.now()<typingUntil){s.textContent='يكتب الآن…';s.className='on'}
+  const typing=Date.now()<typingUntil;
+  if(typing){s.textContent='يكتب الآن…';s.className='on'}
   else if(online){s.textContent='متصل الآن';s.className='on'}
   else{s.className='';s.textContent=lastSeen?'آخر ظهور '+new Date(lastSeen).toLocaleString('ar-EG',{weekday:'short',hour:'2-digit',minute:'2-digit'}):''}
+  const tp=$('tp');
+  if(typing&&myChar){
+    const src=IMG[myChar==='crow'?'raccoon':'crow'];
+    if($('tpi').getAttribute('src')!==src)$('tpi').src=src;
+    const was=near();
+    tp.classList.add('on2');
+    if(was)down();
+  }else tp.classList.remove('on2');
 }
 async function markRead(){
   if(document.hidden)return;
@@ -207,6 +249,7 @@ async function init(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){location.replace('index.html');return}
   me=session.user.id;
+  if(!myChar)$('pick').classList.add('on2');
   const {data:ps}=await sb.from('profiles').select('*');
   other=(ps||[]).find(p=>p.id!==me);
   if(!other){$('em').textContent='الطرف الآخر لسه ما سجّلش دخول.';$('nm').textContent='Our World';return}
