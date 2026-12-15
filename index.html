@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Our World</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0816">
+<meta name="theme-color" content="#070a0f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,94 +14,103 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--night:#0d0816;--plum:#2a1646;--glow:#8b5cf6;--moon:#e9defa;--rose:#f0a6ca;--mute:#a794c9;
- --head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+:root{
+ --night:#070a0f;
+ --slate:#161c26;
+ --steel:#273142;
+ --blue:#3b82f6;
+ --blue-soft:#60a5fa;
+ --ice:#e2e8f0;
+ --gray:#94a3b8;
+ --head:'Reem Kufi','Tajawal',sans-serif;
+ --body:'Tajawal',system-ui,sans-serif
+}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--night);color:var(--moon);font-family:var(--body);overflow-x:hidden;
+body{background:var(--night);color:var(--ice);font-family:var(--body);overflow-x:hidden;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .sky{position:fixed;inset:0;z-index:-1;background:
- radial-gradient(60% 40% at 50% 8%,rgba(139,92,246,.35),transparent 70%),
- radial-gradient(80% 30% at 50% 100%,rgba(42,22,70,.9),transparent 70%),var(--night)}
+ radial-gradient(60% 40% at 50% 8%,rgba(59,130,246,.22),transparent 70%),
+ radial-gradient(80% 30% at 50% 100%,rgba(22,28,38,.95),transparent 70%),var(--night)}
 .stars{position:absolute;inset:0;background-image:
- radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),
- radial-gradient(1.5px 1.5px at 40% 32%,#fff,transparent),radial-gradient(1px 1px at 90% 40%,#fff,transparent),
- radial-gradient(1px 1px at 22% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 65% 62%,#fff,transparent),
- radial-gradient(1px 1px at 8% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 90%,#fff,transparent);
+ radial-gradient(1.5px 1.5px at 12% 18%,#cbd5e1,transparent),radial-gradient(1px 1px at 78% 12%,#94a3b8,transparent),
+ radial-gradient(1.5px 1.5px at 40% 32%,#e2e8f0,transparent),radial-gradient(1px 1px at 90% 40%,#94a3b8,transparent),
+ radial-gradient(1px 1px at 22% 55%,#cbd5e1,transparent),radial-gradient(1.5px 1.5px at 65% 62%,#93c5fd,transparent),
+ radial-gradient(1px 1px at 8% 80%,#94a3b8,transparent),radial-gradient(1px 1px at 55% 90%,#cbd5e1,transparent);
  animation:tw 5s ease-in-out infinite alternate}
-@keyframes tw{from{opacity:.45}to{opacity:1}}
-.fog{position:absolute;left:-20%;right:-20%;bottom:0;height:35%;background:radial-gradient(50% 100% at 50% 100%,rgba(139,92,246,.18),transparent);filter:blur(20px)}
+@keyframes tw{from{opacity:.4}to{opacity:.95}}
+.fog{position:absolute;left:-20%;right:-20%;bottom:0;height:35%;background:radial-gradient(50% 100% at 50% 100%,rgba(59,130,246,.12),transparent);filter:blur(20px)}
 .screen{min-height:100%;display:none;flex-direction:column;align-items:center;padding:28px 20px 40px;max-width:480px;margin:auto}
 .screen.on{display:flex}
 h1,.num{font-family:var(--head)}
 .brand{font-family:var(--head);font-size:2.4rem;letter-spacing:.02em;margin-top:8vh}
-.sub{color:var(--mute);margin-top:6px}
+.sub{color:var(--gray);margin-top:6px}
 form{width:100%;margin-top:32px;display:grid;gap:14px}
-input{width:100%;padding:15px 16px;border-radius:14px;border:1px solid #4b2f7a;background:rgba(42,22,70,.55);color:var(--moon);font:inherit;font-size:1rem;direction:ltr;text-align:left}
-input:focus,button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+input{width:100%;padding:15px 16px;border-radius:14px;border:1px solid #334155;background:rgba(22,28,38,.72);color:var(--ice);font:inherit;font-size:1rem;direction:ltr;text-align:left}
+input:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 button{font:inherit;cursor:pointer;border:0;color:#fff}
-.go{padding:15px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#a855f7);font-weight:500;font-size:1.05rem;box-shadow:0 8px 30px rgba(139,92,246,.4)}
+.go{padding:15px;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);font-weight:500;font-size:1.05rem;box-shadow:0 8px 30px rgba(59,130,246,.32)}
 .go:disabled{opacity:.6}
-.err{color:var(--rose);min-height:1.4em;font-size:.95rem}
+.err{color:var(--blue-soft);min-height:1.4em;font-size:.95rem}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center}
-.ghost{background:rgba(42,22,70,.6);border:1px solid #4b2f7a;border-radius:12px;padding:8px 14px;font-size:.9rem;color:var(--moon)}
+.ghost{background:rgba(22,28,38,.75);border:1px solid #334155;border-radius:12px;padding:8px 14px;font-size:.9rem;color:var(--ice)}
 .stage{position:relative;width:100%;height:230px;margin-top:10px;display:flex;justify-content:center;align-items:flex-end;gap:12px}
-.ground{position:absolute;bottom:18px;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#6d3fd1,transparent)}
-.who{background:none;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1;margin-bottom:18px;color:var(--moon)}
+.ground{position:absolute;bottom:18px;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#475569,transparent)}
+.who{background:none;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1;margin-bottom:18px;color:var(--ice)}
 .who svg{width:128px;height:auto;animation:bob 3.2s ease-in-out infinite}
 .who.r svg{animation-delay:-1.6s}
-.who span{font-size:.95rem;color:var(--mute)}
+.who span{font-size:.95rem;color:var(--gray)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .who.hop svg{animation:hop .6s ease-out}
 @keyframes hop{30%{transform:translateY(-34px) rotate(-6deg)}60%{transform:translateY(0) scale(1.05,.95)}}
 .heart{position:fixed;font-size:1.6rem;pointer-events:none;animation:up 1.4s ease-out forwards}
 @keyframes up{to{transform:translateY(-120px);opacity:0}}
 .counter{width:100%;margin-top:14px;text-align:center}
-.since{color:var(--mute);font-size:.95rem}
-.num{font-size:5.6rem;line-height:1;margin-top:6px;color:#fff;text-shadow:0 0 40px rgba(139,92,246,.8)}
-.unit{font-family:var(--head);font-size:1.3rem;color:var(--rose);margin-top:2px}
+.since{color:var(--gray);font-size:.95rem}
+.num{font-size:5.6rem;line-height:1;margin-top:6px;color:#f8fafc;text-shadow:0 0 40px rgba(59,130,246,.45)}
+.unit{font-family:var(--head);font-size:1.3rem;color:var(--blue-soft);margin-top:2px}
 .hms{display:flex;justify-content:center;gap:22px;margin-top:18px;direction:ltr}
 .hms div{min-width:60px}
-.hms b{display:block;font-family:var(--head);font-size:1.7rem;font-weight:500}
-.hms small{color:var(--mute);font-size:.8rem}
+.hms b{display:block;font-family:var(--head);font-size:1.7rem;font-weight:500;color:#f8fafc}
+.hms small{color:var(--gray);font-size:.8rem}
 
 /* Birthday Strip (Style 2) */
 .bday-strip{width:100%;max-width:340px;margin-top:16px;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;
- background:rgba(42,22,70,.56);border:1px solid rgba(168,85,247,.34);border-radius:16px;
+ background:rgba(22,28,38,.72);border:1px solid rgba(148,163,184,.28);border-radius:16px;
  padding:10px 8px;backdrop-filter:blur(8px);direction:ltr}
-.bday-divider{width:1px;height:30px;background:rgba(168,85,247,.28)}
+.bday-divider{width:1px;height:30px;background:rgba(148,163,184,.25)}
 .bday-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 6px;text-align:center}
-.bday-name{font-size:.78rem;color:var(--mute);font-weight:500}
-.bday-val{font-family:var(--head);font-size:.92rem;color:#fff}
-.bday-cell.soon .bday-val{color:var(--rose)}
-.bday-sub{font-size:.68rem;color:rgba(233,222,250,.65)}
+.bday-name{font-size:.78rem;color:var(--gray);font-weight:500}
+.bday-val{font-family:var(--head);font-size:.92rem;color:#f8fafc}
+.bday-cell.soon .bday-val{color:var(--blue-soft)}
+.bday-sub{font-size:.68rem;color:rgba(226,232,240,.65)}
 
 .admin{margin-top:26px;width:100%;display:none;gap:10px;flex-direction:column;align-items:center}
 .admin.on{display:flex}
 .admin input{direction:ltr;text-align:center;max-width:280px}
 
-/* Style 2: Compact dual-row grid + soft glass action list */
+/* Style 2: Compact dual-row grid + slate/blue glass action list */
 .menu-stack{width:100%;max-width:340px;margin-top:18px;display:flex;flex-direction:column;gap:10px}
 .dual-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nav{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;
- padding:13px 14px;border-radius:16px;background:rgba(42,22,70,.62);
- border:1px solid rgba(168,85,247,.35);color:var(--moon);text-decoration:none;
+ padding:13px 14px;border-radius:16px;background:rgba(22,28,38,.78);
+ border:1px solid rgba(148,163,184,.26);color:var(--ice);text-decoration:none;
  font-weight:500;font-size:.98rem;backdrop-filter:blur(8px);
  transition:transform .15s ease,background .2s ease,border-color .2s ease}
 .nav:active{transform:scale(.98)}
-.nav.primary{background:linear-gradient(135deg,#7c3aed,#a855f7);border-color:rgba(240,166,202,.35);
- color:#fff;box-shadow:0 8px 26px rgba(139,92,246,.35)}
-.nav.night-q{background:linear-gradient(135deg,rgba(124,58,237,.42),rgba(42,22,70,.85));
- border-color:rgba(240,166,202,.45);color:#fff}
+.nav.primary{background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-color:rgba(147,197,253,.35);
+ color:#fff;box-shadow:0 8px 26px rgba(59,130,246,.28)}
+.nav.night-q{background:linear-gradient(135deg,rgba(37,49,66,.92),rgba(15,23,42,.95));
+ border-color:rgba(96,165,250,.4);color:#f8fafc}
 button.nav{border-style:solid;font:inherit;cursor:pointer}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;margin-top:4px}
-.chips button{padding:7px 12px;border-radius:999px;background:rgba(42,22,70,.6);border:1px solid #4b2f7a;font-size:.85rem;color:var(--moon)}
-.chips button.on{background:#7c3aed;border-color:#a855f7}
-.mood{color:var(--rose);font-size:.85rem;min-height:1.2em}
+.chips button{padding:7px 12px;border-radius:999px;background:rgba(22,28,38,.75);border:1px solid #334155;font-size:.85rem;color:var(--ice)}
+.chips button.on{background:#2563eb;border-color:#60a5fa}
+.mood{color:var(--blue-soft);font-size:.85rem;min-height:1.2em}
 .pings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:22px}
-.pings button{padding:12px 4px;border-radius:14px;background:rgba(42,22,70,.7);border:1px solid #4b2f7a;font-size:.95rem;color:var(--moon)}
-.msg{color:var(--mute);font-size:.9rem;min-height:1.2em}
+.pings button{padding:12px 4px;border-radius:14px;background:rgba(22,28,38,.8);border:1px solid #334155;font-size:.95rem;color:var(--ice)}
+.msg{color:var(--gray);font-size:.9rem;min-height:1.2em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -128,30 +137,30 @@ button.nav{border-style:solid;font:inherit;cursor:pointer}
     <div class="ground"></div>
     <button class="who c" id="cw" aria-label="الغراب">
       <svg viewBox="0 0 120 130" aria-hidden="true">
-        <ellipse cx="60" cy="86" rx="34" ry="32" fill="#1a1030"/>
-        <path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#120a24"/>
-        <circle cx="60" cy="46" r="26" fill="#241544"/>
-        <path d="M82 44 L108 52 L82 58Z" fill="#f5a524"/>
-        <circle cx="68" cy="40" r="7" fill="#fff"/><circle cx="70" cy="40" r="3.4" fill="#0d0816"/>
-        <path d="M48 24 Q50 12 56 20" stroke="#241544" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path d="M40 112 L40 124 M70 112 L70 124" stroke="#f5a524" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="58" cy="92" rx="18" ry="16" fill="#35205f" opacity=".6"/>
+        <ellipse cx="60" cy="86" rx="34" ry="32" fill="#111622"/>
+        <path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#0b0e17"/>
+        <circle cx="60" cy="46" r="26" fill="#182032"/>
+        <path d="M82 44 L108 52 L82 58Z" fill="#60a5fa"/>
+        <circle cx="68" cy="40" r="7" fill="#f8fafc"/><circle cx="70" cy="40" r="3.4" fill="#070a0f"/>
+        <path d="M48 24 Q50 12 56 20" stroke="#182032" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M40 112 L40 124 M70 112 L70 124" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="58" cy="92" rx="18" ry="16" fill="#273549" opacity=".65"/>
       </svg>
       <span id="n1">الغراب</span><small class="mood" id="m1"></small>
     </button>
     <button class="who r" id="rw" aria-label="الراكون">
       <svg viewBox="0 0 120 130" aria-hidden="true">
-        <path d="M94 96 Q122 90 116 62 Q112 80 92 84Z" fill="#8c8a9b"/>
-        <path d="M100 90 L108 76 M104 98 L114 86" stroke="#2d2a3a" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="58" cy="88" rx="32" ry="30" fill="#a9a6b8"/>
-        <ellipse cx="58" cy="94" rx="18" ry="18" fill="#dcd9e6"/>
-        <path d="M30 28 L36 8 L52 22Z M88 28 L82 8 L66 22Z" fill="#8c8a9b"/>
-        <circle cx="59" cy="44" r="27" fill="#b4b1c4"/>
-        <path d="M32 40 Q59 28 86 40 Q84 56 70 54 Q59 50 48 54 Q34 56 32 40Z" fill="#2d2a3a"/>
-        <circle cx="48" cy="43" r="4.5" fill="#fff"/><circle cx="70" cy="43" r="4.5" fill="#fff"/>
-        <circle cx="48.5" cy="43.5" r="2.2" fill="#0d0816"/><circle cx="70.5" cy="43.5" r="2.2" fill="#0d0816"/>
-        <ellipse cx="59" cy="56" rx="9" ry="7" fill="#e8e5f0"/><ellipse cx="59" cy="53" rx="3.4" ry="2.6" fill="#2d2a3a"/>
-        <path d="M44 114 L44 124 M72 114 L72 124" stroke="#2d2a3a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M94 96 Q122 90 116 62 Q112 80 92 84Z" fill="#64748b"/>
+        <path d="M100 90 L108 76 M104 98 L114 86" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="58" cy="88" rx="32" ry="30" fill="#94a3b8"/>
+        <ellipse cx="58" cy="94" rx="18" ry="18" fill="#e2e8f0"/>
+        <path d="M30 28 L36 8 L52 22Z M88 28 L82 8 L66 22Z" fill="#64748b"/>
+        <circle cx="59" cy="44" r="27" fill="#cbd5e1"/>
+        <path d="M32 40 Q59 28 86 40 Q84 56 70 54 Q59 50 48 54 Q34 56 32 40Z" fill="#1e293b"/>
+        <circle cx="48" cy="43" r="4.5" fill="#f8fafc"/><circle cx="70" cy="43" r="4.5" fill="#f8fafc"/>
+        <circle cx="48.5" cy="43.5" r="2.2" fill="#070a0f"/><circle cx="70.5" cy="43.5" r="2.2" fill="#070a0f"/>
+        <ellipse cx="59" cy="56" rx="9" ry="7" fill="#f1f5f9"/><ellipse cx="59" cy="53" rx="3.4" ry="2.6" fill="#1e293b"/>
+        <path d="M44 114 L44 124 M72 114 L72 124" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
       </svg>
       <span id="n2">نورا</span><small class="mood" id="m2"></small>
     </button>
@@ -277,7 +286,7 @@ $('sv').onclick=async()=>{
 function pop(btn){
   btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
   const r=btn.getBoundingClientRect();
-  for(let i=0;i<3;i++){const h=document.createElement('div');h.className='heart';h.textContent='💜';
+  for(let i=0;i<3;i++){const h=document.createElement('div');h.className='heart';h.textContent='💙';
     h.style.left=(r.left+r.width/2+(i-1)*24)+'px';h.style.top=r.top+'px';h.style.animationDelay=(i*.12)+'s';
     document.body.appendChild(h);setTimeout(()=>h.remove(),1700)}
 }
