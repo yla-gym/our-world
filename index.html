@@ -67,14 +67,28 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
 .admin{margin-top:26px;width:100%;display:none;gap:10px;flex-direction:column;align-items:center}
 .admin.on{display:flex}
 .admin input{direction:ltr;text-align:center;max-width:280px}
-.nav{display:block;width:100%;max-width:340px;text-align:center;margin-top:18px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-decoration:none;font-weight:500;font-size:1.05rem;box-shadow:0 8px 30px rgba(139,92,246,.4)}
+
+/* Style 2: Compact dual-row grid + soft glass action list */
+.menu-stack{width:100%;max-width:340px;margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.dual-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;
+ padding:13px 14px;border-radius:16px;background:rgba(42,22,70,.62);
+ border:1px solid rgba(168,85,247,.35);color:var(--moon);text-decoration:none;
+ font-weight:500;font-size:.98rem;backdrop-filter:blur(8px);
+ transition:transform .15s ease,background .2s ease,border-color .2s ease}
+.nav:active{transform:scale(.98)}
+.nav.primary{background:linear-gradient(135deg,#7c3aed,#a855f7);border-color:rgba(240,166,202,.35);
+ color:#fff;box-shadow:0 8px 26px rgba(139,92,246,.35)}
+.nav.night-q{background:linear-gradient(135deg,rgba(124,58,237,.42),rgba(42,22,70,.85));
+ border-color:rgba(240,166,202,.45);color:#fff}
+button.nav{border-style:solid;font:inherit;cursor:pointer}
+
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;margin-top:4px}
 .chips button{padding:7px 12px;border-radius:999px;background:rgba(42,22,70,.6);border:1px solid #4b2f7a;font-size:.85rem;color:var(--moon)}
 .chips button.on{background:#7c3aed;border-color:#a855f7}
 .mood{color:var(--rose);font-size:.85rem;min-height:1.2em}
 .pings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:22px}
 .pings button{padding:12px 4px;border-radius:14px;background:rgba(42,22,70,.7);border:1px solid #4b2f7a;font-size:.95rem;color:var(--moon)}
-button.nav{border:0;font:inherit;cursor:pointer;margin-left:auto;margin-right:auto}
 .msg{color:var(--mute);font-size:.9rem;min-height:1.2em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -141,14 +155,20 @@ button.nav{border:0;font:inherit;cursor:pointer;margin-left:auto;margin-right:au
       <div><b id="h">0</b><small>ساعة</small></div>
     </div>
   </section>
-  <button class="nav" id="pushbtn" style="margin-top:22px">🔔 فعّل الإشعارات</button>
-  <a class="nav" href="chat.html">💬 الشات</a>
-  <a class="nav" href="call.html?role=caller&type=audio" style="margin-top:12px">📞 مكالمة صوتية</a>
-  <a class="nav" href="call.html?role=caller&type=video" style="margin-top:12px">🎥 مكالمة فيديو</a>
-  <a class="nav" href="cinema.html" style="margin-top:12px">🎬 السينيما</a>
-  <a class="nav" href="memories.html" style="margin-top:12px">📸 صندوق الذكريات</a>
-  <a class="nav" href="xo.html" style="margin-top:12px">🎮 لعبة XO</a>
-  <a class="nav" href="question.html" style="margin-top:12px">🌙 سؤال الليلة</a>
+
+  <div class="menu-stack">
+    <button class="nav primary" id="pushbtn">🔔 فعّل الإشعارات</button>
+    <a class="nav primary" href="chat.html">💬 الشات</a>
+    <div class="dual-row">
+      <a class="nav" href="call.html?role=caller&type=audio">📞 صوتية</a>
+      <a class="nav" href="call.html?role=caller&type=video">🎥 فيديو</a>
+    </div>
+    <a class="nav" href="cinema.html">🎬 السينيما</a>
+    <a class="nav" href="memories.html">📸 صندوق الذكريات</a>
+    <a class="nav" href="xo.html">🎮 لعبة XO</a>
+    <a class="nav night-q" href="question.html">🌙 سؤال الليلة</a>
+  </div>
+
   <section class="admin" id="adm">
     <input type="datetime-local" id="dt" aria-label="تاريخ بداية العلاقة">
     <button class="ghost" id="sv">حفظ تاريخ البداية</button>
