@@ -4,39 +4,39 @@
 <meta charset="utf-8">
 <title>مكالمة - Our World</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0d0816">
+<meta name="theme-color" content="#070a0f">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--night:#0d0816;--moon:#e9defa;--mute:#a794c9;--head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+:root{--night:#070a0f;--slate:#161c26;--glow:#3b82f6;--moon:#e2e8f0;--mute:#94a3b8;--head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
-body{background:radial-gradient(70% 45% at 50% 20%,rgba(139,92,246,.35),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);height:100dvh}
+body{background:radial-gradient(70% 45% at 50% 20%,rgba(59,130,246,.22),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);height:100dvh}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 #rv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
 body.vid #rv{display:block}
 body.aud #rv{display:block;width:1px;height:1px;opacity:0}
-#lv{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid rgba(139,92,246,.7);background:#000;transform:scaleX(-1);z-index:3;display:none}
+#lv{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid rgba(59,130,246,.65);background:#000;transform:scaleX(-1);z-index:3;display:none}
 body.vid #lv{display:block}
 #lv.back{transform:none}
 #info{position:fixed;top:0;left:0;right:0;text-align:center;padding:calc(70px + env(safe-area-inset-top)) 20px 0;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}
 body.vid #info{padding-top:calc(20px + env(safe-area-inset-top))}
 #info b{font-family:var(--head);font-size:2rem;font-weight:500;display:block}
 #st{color:var(--mute);margin-top:6px;font-size:1.05rem}
-#av{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);font-size:5.5rem;width:170px;height:170px;border-radius:50%;display:none;align-items:center;justify-content:center;background:#2a1646;box-shadow:0 0 70px rgba(139,92,246,.6)}
+#av{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);font-size:5.5rem;width:170px;height:170px;border-radius:50%;display:none;align-items:center;justify-content:center;background:#161c26;border:1px solid #334155;box-shadow:0 0 70px rgba(59,130,246,.32)}
 body.aud #av{display:flex;animation:pu 2.4s ease-in-out infinite}
-@keyframes pu{50%{box-shadow:0 0 100px rgba(139,92,246,.9)}}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:16px 12px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;z-index:4;background:linear-gradient(transparent,rgba(13,8,22,.85))}
-#bar button{width:58px;height:58px;border-radius:50%;font-size:1.5rem;background:rgba(75,47,122,.85)}
-#bar button.off{background:#fff;color:#111}
-#bar #en{background:#dc2626}
-#pl{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;padding:14px 22px;border-radius:14px;background:#7c3aed;color:#fff;display:none}
+@keyframes pu{50%{box-shadow:0 0 100px rgba(59,130,246,.52)}}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:16px 12px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;z-index:4;background:linear-gradient(transparent,rgba(7,10,15,.9))}
+#bar button{width:58px;height:58px;border-radius:50%;font-size:1.5rem;background:rgba(22,28,38,.9);border:1px solid #334155}
+#bar button.off{background:#e2e8f0;color:#070a0f}
+#bar #en{background:#dc2626;border-color:transparent;color:#fff}
+#pl{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;padding:14px 22px;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;display:none}
 body.aud #cm,body.aud #fp{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body class="aud">
 <video id="rv" autoplay playsinline></video>
-<div id="av">🖤</div>
+<div id="av">💙</div>
 <video id="lv" autoplay playsinline muted></video>
 <div id="info"><b id="nm">…</b><div id="st">جاري التحضير…</div></div>
 <button id="pl">اضغط لتشغيل الصوت</button>
