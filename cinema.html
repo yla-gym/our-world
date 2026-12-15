@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>السينيما - Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0816">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d0816;--glow:#8b5cf6;--moon:#e9defa;--rose:#f0a6ca;--mute:#a794c9;--head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(80% 40% at 50% 0,rgba(139,92,246,.35),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);min-height:100dvh;
+ padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #2b1a4d}
+.hd h1{font-family:var(--head);font-weight:500;font-size:1.4rem;flex:1}
+.bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
+.wrap{max-width:760px;margin:auto;padding:14px}
+.scr{position:relative;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 60px rgba(139,92,246,.45);border:1px solid #4b2f7a;aspect-ratio:16/9}
+.scr video{width:100%;height:100%;display:none;background:#000}
+.scr.has video{display:block}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;color:var(--mute)}
+.scr.has .ph{display:none}
+.ph .ic{font-size:3rem}
+.add{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:12px 22px;border-radius:14px;font-size:1.05rem;box-shadow:0 8px 30px rgba(139,92,246,.4)}
+#tap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:3}
+#tap.on{display:flex}
+.ctl{display:none;align-items:center;gap:10px;margin-top:12px;background:rgba(42,22,70,.6);border:1px solid #4b2f7a;border-radius:14px;padding:8px 10px}
+.has+.ctl,.ctl.on{display:flex}
+.ctl button{font-size:1.4rem;width:40px;height:40px;border-radius:50%;flex:none}
+input[type=range]{accent-color:#a855f7;min-width:0}
+#sk{flex:1}
+#vl{width:70px}
+.tm{font-size:.85rem;color:var(--mute);direction:ltr;min-width:88px;text-align:center}
+.info{margin-top:14px}
+.info h2{font-family:var(--head);font-weight:500;font-size:1.2rem;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:5px 12px;border-radius:999px;background:rgba(42,22,70,.7);border:1px solid #4b2f7a;font-size:.85rem}
+.ok{border-color:#16a34a;color:#86efac}.warn{border-color:#d97706;color:#fcd34d}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row button{padding:10px 16px;border-radius:12px;background:rgba(42,22,70,.7);border:1px solid #4b2f7a}
+.row .dg{background:#3b1220;border-color:#7f1d1d;color:#fecaca}
+.seats{display:flex;justify-content:center;gap:34px;margin-top:22px}
+.seats svg{width:84px;height:auto;animation:bob 3.4s ease-in-out infinite}
+.seats svg:last-child{animation-delay:-1.7s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.note{color:var(--mute);font-size:.85rem;line-height:1.8;margin-top:16px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><h1>🎬 السينيما</h1></div>
+<div class="wrap">
+  <div class="scr" id="sc">
+    <video id="v" playsinline></video>
+    <div class="ph"><div class="ic">🍿</div><div>اختار الفيلم من جهازك، وخلّي التاني يختار نفس الفيلم من جهازه.</div><button class="add" id="ad">إضافة فيلم +</button></div>
+    <div id="tap"><button class="add" id="tp">اضغط للتشغيل ▶</button></div>
+  </div>
+  <div class="ctl" id="cl">
+    <button id="pp" aria-label="تشغيل / إيقاف">▶</button>
+    <input type="range" id="sk" min="0" max="1000" value="0" aria-label="التقديم والتأخير">
+    <span class="tm" id="tm">0:00 / 0:00</span>
+    <input type="range" id="vl" min="0" max="1" step="0.05" value="1" aria-label="الصوت">
+    <button id="rs" aria-label="من البداية">⏮</button>
+    <button id="fs" aria-label="ملء الشاشة">⛶</button>
+  </div>
+  <div class="info">
+    <h2 id="mn">لسه مفيش فيلم</h2>
+    <div class="chips" id="ch"></div>
+    <div class="row"><button id="ad2">اختيار فيلم تاني</button><button class="dg" id="en" style="display:none">إنهاء الفيلم 🗑️</button></div>
+  </div>
+  <div class="seats" aria-hidden="true">
+    <svg viewBox="0 0 120 130"><ellipse cx="60" cy="86" rx="34" ry="32" fill="#1a1030"/><path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#120a24"/><circle cx="60" cy="46" r="26" fill="#241544"/><path d="M38 44 L12 52 L38 58Z" fill="#f5a524"/><circle cx="52" cy="40" r="7" fill="#fff"/><circle cx="50" cy="40" r="3.4" fill="#0d0816"/></svg>
+    <svg viewBox="0 0 120 130"><path d="M94 96 Q122 90 116 62 Q112 80 92 84Z" fill="#8c8a9b"/><ellipse cx="58" cy="88" rx="32" ry="30" fill="#a9a6b8"/><ellipse cx="58" cy="94" rx="18" ry="18" fill="#dcd9e6"/><path d="M30 28 L36 8 L52 22Z M88 28 L82 8 L66 22Z" fill="#8c8a9b"/><circle cx="59" cy="44" r="27" fill="#b4b1c4"/><path d="M32 40 Q59 28 86 40 Q84 56 70 54 Q59 50 48 54 Q34 56 32 40Z" fill="#2d2a3a"/><circle cx="48" cy="43" r="4.5" fill="#fff"/><circle cx="70" cy="43" r="4.5" fill="#fff"/><circle cx="48.5" cy="43.5" r="2.2" fill="#0d0816"/><circle cx="70.5" cy="43.5" r="2.2" fill="#0d0816"/></svg>
+  </div>
+  <p class="note">الفيلم بيتشغّل من ملف على جهاز كل واحد فيكم (مفيش رفع ولا استهلاك إنترنت للفيديو)، والتشغيل والإيقاف والتقديم بيتزامنوا بينكم لحظيًا. استخدموا نفس الملف بالظبط. صيغة MP4 أضمن على الموبايل.</p>
+</div>
+<input type="file" id="fl" accept="video/*" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
+const $=id=>document.getElementById(id);
+const v=$('v');
+let me,other,ch,file=null,dur=0,remote=null,otherOn=false,ignoreUntil=0,leader=false,hb,url=null,names={};
+const ft=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const mb=n=>(n/1048576>=1024?(n/1073741824).toFixed(2)+' جيجا':Math.round(n/1048576)+' ميجا');
+const send=(event,payload={})=>{if(ch)ch.send({type:'broadcast',event,payload})};
+const quiet=(ms=900)=>{ignoreUntil=Date.now()+ms};
+const isQuiet=()=>Date.now()<ignoreUntil;
+
+function chip(t,c){const s=document.createElement('span');s.className='chip '+(c||'');s.textContent=t;$('ch').appendChild(s)}
+function paint(){
+  $('sc').classList.toggle('has',!!file);$('cl').classList.toggle('on',!!file);
+  $('mn').textContent=file?file.name:'لسه مفيش فيلم';
+  $('en').style.display=file||remote?'inline-block':'none';
+  const c=$('ch');c.innerHTML='';
+  const who=(other&&other.display_name)||'الطرف التاني';
+  if(file){chip('📁 '+mb(file.size));if(dur)chip('⏱️ '+ft(dur));chip('✅ الفيلم جاهز عندك','ok')}
+  else chip('⏳ لسه ما اخترتش فيلم');
+  chip(otherOn?'🟢 '+who+' متصل':'⚪ '+who+' مش متصل',otherOn?'ok':'');
+  if(remote)chip(file?(match()?'🔗 نفس الفيلم عند '+who:'⚠️ الملفين مختلفين، التزامن ممكن يبقى غلط'):'🎬 '+who+' اختار: '+remote.name,file?(match()?'ok':'warn'):'');
+  else if(otherOn&&file)chip('⏳ '+who+' لسه ما اختارش الفيلم');
+  if(file)chip(v.paused?'⏸️ متوقف':'▶️ شغال');
+}
+function match(){return file&&remote&&file.name===remote.name&&file.size===remote.size&&Math.abs(dur-remote.dur)<1.5}
+
+function load(f){
+  if(url)URL.revokeObjectURL(url);
+  file=f;dur=0;url=URL.createObjectURL(f);v.src=url;leader=false;paint();
+}
+function clearLocal(){
+  clearInterval(hb);try{v.pause()}catch(e){}v.removeAttribute('src');v.load();
+  if(url)URL.revokeObjectURL(url);url=null;file=null;dur=0;remote=null;paint();
+}
+v.addEventListener('loadedmetadata',()=>{dur=v.duration;paint();send('file',{name:file.name,size:file.size,dur});});
+$('ad').onclick=$('ad2').onclick=()=>$('fl').click();
+$('fl').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(f)};
+
+/* التحكم المحلي يتبعت للتاني */
+v.addEventListener('play',()=>{paint();if(isQuiet())return;leader=true;send('ctl',{act:'play',t:v.currentTime});startHb()});
+v.addEventListener('pause',()=>{paint();if(isQuiet())return;leader=true;send('ctl',{act:'pause',t:v.currentTime})});
+v.addEventListener('seeked',()=>{if(isQuiet())return;leader=true;send('ctl',{act:'seek',t:v.currentTime,playing:!v.paused})});
+v.addEventListener('timeupdate',()=>{
+  $('tm').textContent=ft(v.currentTime)+' / '+ft(dur);
+  if(dur&&document.activeElement!==$('sk'))$('sk').value=Math.round(v.currentTime/dur*1000);
+  $('pp').textContent=v.paused?'▶':'⏸';
+});
+function startHb(){clearInterval(hb);hb=setInterval(()=>{if(leader&&!v.paused)send('hb',{t:v.currentTime,playing:true})},4000)}
+
+/* تنفيذ أوامر التاني */
+async function apply(t,playing){
+  if(!file)return;
+  quiet(1500);
+  if(typeof t==='number'&&Math.abs(v.currentTime-t)>0.7)v.currentTime=t;
+  if(playing===true&&v.paused){try{await v.play();$('tap').classList.remove('on')}catch(e){$('tap').classList.add('on')}}
+  else if(playing===false&&!v.paused)v.pause();
+}
+$('tp').onclick=async()=>{$('tap').classList.remove('on');quiet(1500);try{await v.play()}catch(e){}};
+
+$('pp').onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+$('sk').oninput=()=>{if(dur)v.currentTime=$('sk').value/1000*dur};
+$('vl').oninput=()=>{v.volume=$('vl').value};
+$('rs').onclick=()=>{v.currentTime=0;v.play().catch(()=>{})};
+$('fs').onclick=()=>{const s=$('sc');if(s.requestFullscreen)s.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+$('en').onclick=()=>{
+  if(!confirm('تنهي الفيلم عند الاتنين؟ (مش هيتحذف أي ملف من أجهزتكم)'))return;
+  send('end');clearLocal();
+};
+
+function announce(){
+  if(file&&dur)send('file',{name:file.name,size:file.size,dur});
+  if(file)send('sync',{t:v.currentTime,playing:!v.paused});
+}
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  me=session.user.id;
+  const {data:ps}=await sb.from('profiles').select('id,display_name');
+  other=(ps||[]).find(p=>p.id!==me);
+  if(!other){$('mn').textContent='الطرف التاني لسه ما سجّلش';return}
+  paint();
+  ch=sb.channel('cinema-'+[me,other.id].sort().join(''),{config:{broadcast:{self:false},presence:{key:me}}});
+  ch.on('presence',{event:'sync'},()=>{otherOn=!!ch.presenceState()[other.id];paint()})
+    .on('presence',{event:'join'},({key})=>{if(key===other.id)announce()})
+    .on('broadcast',{event:'hello'},announce)
+    .on('broadcast',{event:'file'},({payload})=>{remote=payload;paint();if(file)send('sync',{t:v.currentTime,playing:!v.paused})})
+    .on('broadcast',{event:'ctl'},({payload})=>{
+      leader=false;
+      if(payload.act==='play')apply(payload.t,true);
+      else if(payload.act==='pause')apply(payload.t,false);
+      else apply(payload.t,payload.playing);
+    })
+    .on('broadcast',{event:'hb'},({payload})=>{if(!file||leader)return;if(Math.abs(v.currentTime-payload.t)>1.5||v.paused)apply(payload.t,true)})
+    .on('broadcast',{event:'sync'},({payload})=>{if(file&&!leader)apply(payload.t,payload.playing)})
+    .on('broadcast',{event:'end'},()=>{clearLocal();$('mn').textContent='التاني أنهى الفيلم'})
+    .subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({at:Date.now()});send('hello')}});
+})();
+</script>
+<script src="ring.js"></script>
+</body>
+</html>
