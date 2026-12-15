@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سؤال الليلة • Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  input, textarea, select { font-size: 16px !important; }
+</style>
+<meta name="theme-color" content="#0d0816">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d0816;--plum:#2a1646;--glow:#8b5cf6;--moon:#e9defa;--rose:#f0a6ca;--mute:#a794c9;
+  --head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100dvh;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:auto}
+body{
+  background:var(--night);color:var(--moon);font-family:var(--body);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+.sky{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(60% 40% at 50% 8%,rgba(139,92,246,.35),transparent 70%),
+  radial-gradient(80% 30% at 50% 100%,rgba(42,22,70,.9),transparent 70%),var(--night)}
+.stars{position:absolute;inset:0;background-image:
+  radial-gradient(1.5px 1.5px at 15% 20%,#fff,transparent),
+  radial-gradient(1px 1px at 80% 15%,#fff,transparent),
+  radial-gradient(1.5px 1.5px at 45% 35%,#fff,transparent),
+  radial-gradient(1px 1px at 85% 55%,#fff,transparent),
+  radial-gradient(1px 1px at 20% 70%,#fff,transparent);
+  opacity:.7}
+.wrap{max-width:480px;margin:auto;padding:24px 20px 44px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h1{font-family:var(--head);font-size:1.45rem}
+.back{
+  background:rgba(42,22,70,.65);border:1px solid #4b2f7a;border-radius:12px;
+  padding:8px 14px;color:var(--moon);text-decoration:none;font-size:.9rem
+}
+.card{
+  background:rgba(42,22,70,.52);border:1px solid rgba(139,92,246,.35);
+  border-radius:20px;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.35)
+}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.badge{
+  display:inline-block;padding:4px 12px;border-radius:999px;font-size:.82rem;
+  background:rgba(139,92,246,.22);color:var(--rose)
+}
+.q-num{font-size:.8rem;color:var(--mute)}
+.q-text{font-family:var(--head);font-size:1.32rem;line-height:1.65;color:#fff}
+textarea{
+  width:100%;min-height:105px;margin-top:14px;padding:14px;border-radius:14px;
+  border:1px solid #4b2f7a;background:rgba(13,8,22,.65);color:var(--moon);
+  font:inherit;resize:vertical;line-height:1.6
+}
+textarea:focus{outline:2px solid var(--glow);outline-offset:2px}
+.btn{
+  width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;
+  font:inherit;font-weight:700;font-size:1rem;cursor:pointer;
+  box-shadow:0 8px 25px rgba(139,92,246,.38)
+}
+.btn:disabled{opacity:.6;cursor:default}
+.status{margin-top:10px;font-size:.9rem;color:var(--mute);text-align:center}
+.answers{display:flex;flex-direction:column;gap:12px}
+.ans-box{
+  background:rgba(24,13,42,.78);border:1px solid rgba(139,92,246,.28);
+  border-radius:16px;padding:16px
+}
+.ans-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9rem;color:var(--rose)}
+.ans-body{line-height:1.7;white-space:pre-wrap;color:var(--moon)}
+.locked{
+  text-align:center;padding:24px 16px;border-radius:16px;
+  background:rgba(24,13,42,.6);border:1px dashed rgba(167,148,201,.4);color:var(--mute)
+}
+.locked b{display:block;color:var(--moon);font-size:1.05rem;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="sky"><div class="stars"></div></div>
+
+<main class="wrap">
+  <div class="top">
+    <h1>🌙 سؤال الليلة</h1>
+    <a class="back" href="index.html">الرئيسية</a>
+  </div>
+
+  <section class="card">
+    <div class="meta-row">
+      <span class="badge" id="dateBadge">سؤال الليلة</span>
+      <span class="q-num" id="qIndexLabel"></span>
+    </div>
+    <div class="q-text" id="qText">جاري تحميل سؤال الليلة...</div>
+
+    <div id="formWrap" style="display:none">
+      <textarea id="ansInput" placeholder="اكتب إجابتك هنا بكل صراحة..."></textarea>
+      <button class="btn" id="saveBtn">حفظ إجابتي ✨</button>
+      <div class="status" id="statusMsg"></div>
+    </div>
+  </section>
+
+  <section class="answers" id="answersWrap"></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://vipdiusdtyqgedzrbidu.supabase.co';
+const SB_KEY='sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+
+const BASE_QUESTIONS=[
+  "إيه أكتر لحظة حسيت فيها إننا متفاهمين من غير كلام؟",
+  "إيه أكتر حاجة فرحتك النهارده حتى لو كانت بسيطة؟",
+  "لو نقدر نسافر أي مكان سوا بكرة الصبح، تحب نروح فين؟",
+  "إيه أكتر ذكرى بينا لسه بتبتسم لما تفتكرها؟",
+  "إيه الحاجة اللي نفسك نعملها سوا الشهر ده؟",
+  "لو هتوصف إحساسك ناحيتي النهارده بكلمة واحدة، هتكون إيه؟",
+  "إيه أكتر صفة بتحبها فيا ومش بتمل منها؟",
+  "إيه أكتر خروجة أو قعدة وحشتك بينا؟",
+  "لو معانا ساعة فاضية دلوقتي من غير موبايلات، تحب نقضيها إزاي؟",
+  "إيه أكتر موقف ضحكنا فيه سوا لحد ما دموعنا نزلت؟",
+  "حاجة نفسك تقولها لي النهارده ومقلتهاش؟",
+  "إيه أكتر وقت في اليوم بتحس فيه إنك قريب مني أكتر؟",
+  "لو هنعيد أول مرة اتكلمنا أو تقابلنا فيها، إيه أكتر حاجة هتفتكرها؟",
+  "إيه الحلم الصغير أو الكبير اللي نفسك نحققه سوا؟",
+  "إيه أكتر تفصيلة صغيرة فيا بتلفت انتباهك دايمًا؟",
+  "لو هنختار فيلم نتفرج عليه الليلة، ترشح إيه؟",
+  "إيه أكتر كلمة أو جملة قلتها لك وفرقت معاك؟",
+  "إيه الحاجة اللي بتخليك تحس بالأمان والراحة معايا؟",
+  "لو تقدر تبعت رسالة لنفسنا بعد سنة من دلوقتي، هتقول إيه؟",
+  "إيه أكتر حاجة حلوة اتعلمتها عن نفسك من وقت ما بدأنا؟",
+  "إيه أكتر مكان هادي تحب نقعد فيه سوا بالساعات؟",
+  "لو يومك كان تقيل، إيه أسرع حاجة مني بتهون عليك؟",
+  "إيه أكتر حاجة بتخليك فخور بيا؟",
+  "لو هنعمل تحدي بسيط بينا الأسبوع ده، تحب يكون إيه؟",
+  "إيه أكتر حاجة بتستناها في نهاية كل يوم؟",
+  "لو تقدر تجمّد لحظة واحدة من أيامنا اللي فاتت، هتختار أنهي لحظة؟",
+  "إيه أكتر حاجة بتحس إنها بتميز علاقتنا؟",
+  "لو هنعمل روتين صغير لينا كل يوم، تحب يكون إيه؟",
+  "إيه أكتر كلمة لما بتسمعها مني بتغير مودك فورًا؟",
+  "إيه الحاجة اللي نفسك تجربها لأول مرة وتكون معايا؟",
+  "قبل ما تنام الليلة، إيه أكتر حاجة ممتن ليها في يومنا؟",
+  "إيه أكتر أغنية أول ما بتسمعها بتفكرك بيا؟",
+  "لو هنقضي ويك إند كامل في البيت، إيه خطتك المثالية؟",
+  "إيه أكتر حاجة كنت بتخاف منها في البداية واتغيرت معايا؟",
+  "لو هتختار لقب جديد لينا إحنا الاتنين، هيكون إيه؟",
+  "إيه أكتر أكلة أو مشروب تحب نطلبه أو نعمله سوا؟",
+  "إمتى آخر مرة حسيت إنك وحشتك بجد؟",
+  "لو في حاجة صغيرة نفسك أعملها أكتر ليك، إيه هي؟",
+  "إيه أكتر ضحكة ليا بتعجبك؟",
+  "لو هنعمل ألبوم صور لرحلتنا، إيه أول صورة تحطها؟",
+  "إيه أكتر حاجة بتطمنك لما نكون مشغولين أو بعيد شوية؟",
+  "لو نقدر نرجع بالزمن ليوم واحد بس بينا، تختار أنهي يوم؟",
+  "إيه أكتر حاجة بحب أعملها وأنا مش واخد بالي إنها بتعجبك؟",
+  "لو هنعمل رحلة بالليل بالعربية أو ماشية، نروح فين؟",
+  "إيه أكتر حاجة بتخلي يومك يبدأ حلو لما تكلمني؟",
+  "في رأيك، إيه أكتر حاجة إحنا شبه بعض فيها؟",
+  "وفي رأيك، إيه أكتر اختلاف بينا بيخلينا نكمّل بعض؟",
+  "لو هتكتب رسالة قصيرة تحطها في جيبي من غير ما أعرف، هتكتب إيه؟",
+  "إيه أكتر ذكرى من أول شهر لينا لسه واضحة في دماغك؟",
+  "لو هنعمل ليلة ألعاب أو تحديات، تلعب إيه الأول؟"
+];
+
+const ANGLES=[
+  "وليه بالذات المرة دي؟",
+  "وإيه اللي خلاه يفضل في بالك؟",
+  "ولو هنكررها قريب، نعملها إزاي؟",
+  "وإيه أكتر حاجة عجبتك فيها من جواك؟",
+  "وكنت تتوقع ده يحصل ولا فاجأك؟",
+  "وإيه أكتر إحساس جه معاه؟",
+  "ولو هتحكيها لحد قريب، إيه أول جملة هتقولها؟",
+  "وإزاي بتشوفها دلوقتي مقارنة بوقتها؟",
+  "وإيه أكتر تفصيلة صغيرة فيها مش هتنسيها؟",
+  "وإيه اللي بيخليها مميزة بينا؟"
+];
+
+const QUESTIONS=[];
+for(let i=0;i<500;i++){
+  if(i<BASE_QUESTIONS.length){
+    QUESTIONS.push(BASE_QUESTIONS[i]);
+  }else{
+    const base=BASE_QUESTIONS[i%BASE_QUESTIONS.length].replace(/[؟?]+$/,'');
+    const angle=ANGLES[Math.floor(i/BASE_QUESTIONS.length)%ANGLES.length];
+    QUESTIONS.push(`${base} — ${angle}`);
+  }
+}
+
+function getTodayKey(){
+  const now=new Date();
+  const y=now.getFullYear();
+  const m=String(now.getMonth()+1).padStart(2,'0');
+  const d=String(now.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+
+function getMidnightDayIndex(){
+  const now=new Date();
+  const localMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,0,0,0).getTime();
+  const anchorMidnight=new Date(2025,0,1,0,0,0,0).getTime();
+  return Math.max(0,Math.floor((localMidnight-anchorMidnight)/86400000));
+}
+
+function getDailyQuestion(){
+  const idx=getMidnightDayIndex()%QUESTIONS.length;
+  return {index:idx+1,total:QUESTIONS.length,text:QUESTIONS[idx]};
+}
+
+let meId=null;
+let names={};
+const todayKey=getTodayKey();
+const dailyQ=getDailyQuestion();
+
+async function init(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.href='index.html';return;}
+  meId=session.user.id;
+
+  $('dateBadge').textContent=`ليلة ${todayKey} • يتجدد 12:00 ص`;
+  $('qIndexLabel').textContent=`سؤال ${dailyQ.index} من ${dailyQ.total}`;
+  $('qText').textContent=dailyQ.text;
+  $('formWrap').style.display='block';
+
+  const {data:ps}=await sb.from('profiles').select('id,display_name,character');
+  (ps||[]).forEach(p=>{
+    names[p.id]=p.display_name || (p.character==='crow'?'نبيل':'نورا');
+  });
+
+  await loadAnswers();
+
+  sb.channel('nightly-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'nightly_answers',filter:`q_date=eq.${todayKey}`},()=>loadAnswers())
+    .subscribe();
+}
+
+async function loadAnswers(){
+  const {data:rows,error}=await sb
+    .from('nightly_answers')
+    .select('*')
+    .eq('q_date',todayKey);
+
+  if(error){
+    $('answersWrap').innerHTML='<div class="locked">حصل خطأ في تحميل الإجابات.</div>';
+    return;
+  }
+
+  const list=rows||[];
+  const myAns=list.find(r=>r.user_id===meId);
+  const partnerAns=list.find(r=>r.user_id!==meId);
+
+  if(myAns && !$('ansInput').value){
+    $('ansInput').value=myAns.answer;
+  }
+
+  const wrap=$('answersWrap');
+  wrap.innerHTML='';
+
+  if(!myAns && !partnerAns){
+    wrap.innerHTML='<div class="locked"><b>لسه محدش جاوب الليلة 🌙</b>اكتب إجابتك الأول، ولما التاني يجاوب هتظهر الإجابتين سوا.</div>';
+    return;
+  }
+
+  if(myAns && !partnerAns){
+    wrap.innerHTML=`
+      <div class="ans-box">
+        <div class="ans-head"><span>إجابتك (${names[meId]||'أنا'})</span><span>تم الحفظ ✓</span></div>
+        <div class="ans-body"></div>
+      </div>
+      <div class="locked"><b>مستنيين إجابة الطرف التاني 🔒</b>إجابتك محفوظة ومخفية لحد ما التاني يكتب إجابته.</div>
+    `;
+    wrap.querySelector('.ans-body').textContent=myAns.answer;
+    return;
+  }
+
+  if(!myAns && partnerAns){
+    wrap.innerHTML=`
+      <div class="locked"><b>${names[partnerAns.user_id]||'الطرف التاني'} جاوب على سؤال الليلة! ✨</b>اكتب إجابتك فوق واضغط حفظ عشان تتفتح الإجابتين مع بعض.</div>
+    `;
+    return;
+  }
+
+  [myAns,partnerAns].forEach(item=>{
+    const box=document.createElement('div');
+    box.className='ans-box';
+    const head=document.createElement('div');
+    head.className='ans-head';
+    head.innerHTML=`<span>${names[item.user_id]||'طرف'}</span><span>💜</span>`;
+    const body=document.createElement('div');
+    body.className='ans-body';
+    body.textContent=item.answer;
+    box.append(head,body);
+    wrap.appendChild(box);
+  });
+}
+
+$('saveBtn').onclick=async()=>{
+  const text=$('ansInput').value.trim();
+  if(!text){$('statusMsg').textContent='اكتب إجابتك الأول.';return;}
+  $('saveBtn').disabled=true;
+  $('statusMsg').textContent='جاري الحفظ...';
+
+  const {error}=await sb.from('nightly_answers').upsert(
+    {q_date:todayKey,user_id:meId,answer:text},
+    {onConflict:'q_date,user_id'}
+  );
+
+  $('saveBtn').disabled=false;
+  if(error){
+    $('statusMsg').textContent='تعذر الحفظ، تأكد من إنشاء الجدول في Supabase.';
+    return;
+  }
+  $('statusMsg').textContent='اتحفظت إجابتك ✓';
+  await loadAnswers();
+};
+
+init();
+</script>
+</body>
+</html>
