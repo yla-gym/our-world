@@ -64,12 +64,24 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
 .hms div{min-width:60px}
 .hms b{display:block;font-family:var(--head);font-size:1.7rem;font-weight:500}
 .hms small{color:var(--mute);font-size:.8rem}
+
+/* Birthday Strip (Style 2) */
+.bday-strip{width:100%;max-width:340px;margin-top:16px;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;
+ background:rgba(42,22,70,.56);border:1px solid rgba(168,85,247,.34);border-radius:16px;
+ padding:10px 8px;backdrop-filter:blur(8px);direction:ltr}
+.bday-divider{width:1px;height:30px;background:rgba(168,85,247,.28)}
+.bday-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 6px;text-align:center}
+.bday-name{font-size:.78rem;color:var(--mute);font-weight:500}
+.bday-val{font-family:var(--head);font-size:.92rem;color:#fff}
+.bday-cell.soon .bday-val{color:var(--rose)}
+.bday-sub{font-size:.68rem;color:rgba(233,222,250,.65)}
+
 .admin{margin-top:26px;width:100%;display:none;gap:10px;flex-direction:column;align-items:center}
 .admin.on{display:flex}
 .admin input{direction:ltr;text-align:center;max-width:280px}
 
 /* Style 2: Compact dual-row grid + soft glass action list */
-.menu-stack{width:100%;max-width:340px;margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.menu-stack{width:100%;max-width:340px;margin-top:18px;display:flex;flex-direction:column;gap:10px}
 .dual-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nav{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;
  padding:13px 14px;border-radius:16px;background:rgba(42,22,70,.62);
@@ -156,6 +168,20 @@ button.nav{border-style:solid;font:inherit;cursor:pointer}
     </div>
   </section>
 
+  <section class="bday-strip" aria-label="Birthday countdowns">
+    <div class="bday-cell" id="bday-nora">
+      <span class="bday-name">Nora</span>
+      <span class="bday-val" id="bday-nora-val">--</span>
+      <span class="bday-sub">19 Jun</span>
+    </div>
+    <div class="bday-divider" aria-hidden="true"></div>
+    <div class="bday-cell" id="bday-nabil">
+      <span class="bday-name">Nabil</span>
+      <span class="bday-val" id="bday-nabil-val">--</span>
+      <span class="bday-sub">4 Oct</span>
+    </div>
+  </section>
+
   <div class="menu-stack">
     <button class="nav primary" id="pushbtn">🔔 فعّل الإشعارات</button>
     <a class="nav primary" href="chat.html">💬 الشات</a>
@@ -184,10 +210,37 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let start=null,timer=null;
 
+const BIRTHDAYS = {
+  nora:  { month: 6,  day: 19 },
+  nabil: { month: 10, day: 4 }
+};
+
+function getDaysUntilBirthday(month, day) {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let target = new Date(now.getFullYear(), month - 1, day);
+  if (target < todayStart) {
+    target = new Date(now.getFullYear() + 1, month - 1, day);
+  }
+  return Math.round((target - todayStart) / 86400000);
+}
+
+function updateBirthdays() {
+  const noraDays  = getDaysUntilBirthday(BIRTHDAYS.nora.month, BIRTHDAYS.nora.day);
+  const nabilDays = getDaysUntilBirthday(BIRTHDAYS.nabil.month, BIRTHDAYS.nabil.day);
+
+  $('bday-nora-val').textContent  = noraDays  === 0 ? 'Today 🎉' : `${noraDays}d left`;
+  $('bday-nabil-val').textContent = nabilDays === 0 ? 'Today 🎉' : `${nabilDays}d left`;
+
+  $('bday-nora').classList.toggle('soon',  noraDays  <= nabilDays);
+  $('bday-nabil').classList.toggle('soon', nabilDays <  noraDays);
+}
+
 function show(id){['login','home'].forEach(x=>$(x).classList.toggle('on',x===id))}
 
 async function enter(session){
   show('home');
+  updateBirthdays();
   const {data:ps}=await sb.from('profiles').select('*');
   (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'الغراب';
                         if(p.character==='raccoon') $('n2').textContent=p.display_name||'نورا'; });
@@ -199,6 +252,7 @@ async function enter(session){
   tick(); clearInterval(timer); timer=setInterval(tick,1000);
 }
 function tick(){
+  updateBirthdays();
   if(!start){ $('d').textContent='—'; return }
   let t=Math.max(0,Math.floor((Date.now()-start)/1000));
   $('d').textContent=Math.floor(t/86400);
