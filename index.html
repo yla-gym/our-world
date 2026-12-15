@@ -146,7 +146,7 @@ button.nav{border-style:solid;font:inherit;cursor:pointer}
         <path d="M40 112 L40 124 M70 112 L70 124" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
         <ellipse cx="58" cy="92" rx="18" ry="16" fill="#273549" opacity=".65"/>
       </svg>
-      <span id="n1">الغراب</span><small class="mood" id="m1"></small>
+      <small class="mood" id="m1"></small>
     </button>
     <button class="who r" id="rw" aria-label="الراكون">
       <svg viewBox="0 0 120 130" aria-hidden="true">
@@ -162,7 +162,7 @@ button.nav{border-style:solid;font:inherit;cursor:pointer}
         <ellipse cx="59" cy="56" rx="9" ry="7" fill="#f1f5f9"/><ellipse cx="59" cy="53" rx="3.4" ry="2.6" fill="#1e293b"/>
         <path d="M44 114 L44 124 M72 114 L72 124" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
       </svg>
-      <span id="n2">نورا</span><small class="mood" id="m2"></small>
+      <small class="mood" id="m2"></small>
     </button>
   </div>
   <div class="chips" id="chips" aria-label="حالتي اليوم"></div>
@@ -251,8 +251,8 @@ async function enter(session){
   show('home');
   updateBirthdays();
   const {data:ps}=await sb.from('profiles').select('*');
-  (ps||[]).forEach(p=>{ if(p.character==='crow') $('n1').textContent=p.display_name||'الغراب';
-                        if(p.character==='raccoon') $('n2').textContent=p.display_name||'نورا'; });
+  (ps||[]).forEach(p=>{ if(p.character==='crow' && $('n1')) $('n1').textContent=p.display_name||'الغراب';
+                        if(p.character==='raccoon' && $('n2')) $('n2').textContent=p.display_name||'نورا'; });
   const me=(ps||[]).find(p=>p.id===session.user.id);
   $('adm').classList.toggle('on',me&&me.role==='admin');
   const {data:st}=await sb.from('settings').select('love_start').eq('id',1).single();
