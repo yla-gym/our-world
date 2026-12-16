@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أوتوبيس كومبليت - Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070a0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#070a0f;--slate:#161c26;--glow:#3b82f6;--moon:#e2e8f0;--mute:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--dg:#ef4444;--head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(80% 40% at 50% 0,rgba(59,130,246,.22),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);min-height:100dvh;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1e293b}
+.hd h1{font-family:var(--head);font-weight:500;font-size:1.35rem;flex:1}
+.bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
+.wrap{max-width:600px;margin:auto;padding:14px}
+
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;background:rgba(22,28,38,.85);border:1px solid #334155;font-size:.85rem}
+.chip.ok{border-color:#16a34a;color:#86efac}
+
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sc-card{background:rgba(22,28,38,.85);border:1px solid #334155;border-radius:14px;padding:10px;text-align:center}
+.sc-card .nm{font-size:.85rem;color:var(--mute);margin-bottom:2px}
+.sc-card .pt{font-family:var(--head);font-size:1.65rem;color:#60a5fa}
+
+.winner-banner{background:linear-gradient(135deg,rgba(29,78,216,.35),rgba(59,130,246,.2));border:1px solid #3b82f6;border-radius:14px;padding:12px;text-align:center;margin-bottom:14px;font-family:var(--head);font-size:1.15rem;color:#e2e8f0}
+
+.letter-box{background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:16px;padding:16px;text-align:center;margin-bottom:14px;box-shadow:0 8px 30px rgba(59,130,246,.3)}
+.letter-box .lbl{font-size:.9rem;opacity:.9;margin-bottom:4px}
+.letter-box .lt{font-family:var(--head);font-size:3rem;line-height:1.1;font-weight:700}
+
+.btn{width:100%;padding:13px 20px;border-radius:14px;font-size:1.05rem;font-weight:700;text-align:center;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 6px 24px rgba(59,130,246,.32)}
+.btn-bus{background:linear-gradient(135deg,#d97706,#f59e0b);color:#070a0f;box-shadow:0 6px 24px rgba(245,158,11,.35);margin-top:14px}
+.btn-s{background:rgba(22,28,38,.9);border:1px solid #334155;color:var(--moon);margin-top:10px}
+
+.form-list{display:flex;flex-direction:column;gap:10px}
+.field{background:rgba(22,28,38,.78);border:1px solid #334155;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.field label{width:68px;font-size:.95rem;color:#93c5fd;font-weight:700;flex:none}
+.field input{flex:1;background:transparent;border:0;outline:none;font-size:1rem;color:#fff;min-width:0}
+.field input::placeholder{color:#475569}
+
+.res-card{background:rgba(22,28,38,.85);border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:10px}
+.res-head{color:#93c5fd;font-weight:700;margin-bottom:8px;font-size:.95rem;text-align:center}
+.res-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.ans.st-10{border-color:rgba(34,197,94,.6);background:rgba(20,83,45,.25)}
+.ans.st-5{border-color:rgba(245,158,11,.6);background:rgba(120,53,15,.25)}
+.ans.st-0{border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.22)}
+.ans .who{font-size:.75rem;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.ans .val{font-size:1rem;font-weight:500;min-height:1.4em;word-break:break-word}
+.ans .note{font-size:.72rem;color:#fca5a5}
+.pts-btns{display:flex;gap:4px;margin-top:2px}
+.pts-btns button{flex:1;padding:3px 0;border-radius:6px;font-size:.78rem;background:#1e293b;border:1px solid #334155}
+.pts-btns button.on-0{background:#7f1d1d;border-color:#ef4444;color:#fecaca}
+.pts-btns button.on-5{background:#78350f;border-color:#f59e0b;color:#fde68a}
+.pts-btns button.on-10{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+
+.hide{display:none!important}
+.status{text-align:center;color:var(--mute);padding:20px 10px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><h1>🚌 أوتوبيس كومبليت</h1></div>
+<div class="wrap">
+  <div class="top-bar">
+    <span class="chip" id="conn">⚪ جاري الاتصال...</span>
+    <span class="chip" id="rnd">جولة 0</span>
+  </div>
+
+  <div class="scores">
+    <div class="sc-card"><div class="nm" id="myNm">أنت</div><div class="pt" id="myPt">0</div></div>
+    <div class="sc-card"><div class="nm" id="otNm">الطرف التاني</div><div class="pt" id="otPt">0</div></div>
+  </div>
+
+  <!-- شاشة الانتظار -->
+  <div id="v-idle">
+    <div class="status" id="idleTxt">اضغط «ابدأ جولة جديدة» عشان يطلع حرف عشوائي عندكم أنتم الاتنين وتبدأوا!</div>
+    <button class="btn btn-p" id="startBtn">ابدأ جولة جديدة 🎲</button>
+  </div>
+
+  <!-- شاشة اللعب -->
+  <div id="v-play" class="hide">
+    <div class="letter-box">
+      <div class="lbl">الحرف الحالي</div>
+      <div class="lt" id="curLt">أ</div>
+    </div>
+    <div class="form-list" id="fields"></div>
+    <button class="btn btn-bus" id="busBtn">أوتوبيس كومبليت! 🚌</button>
+  </div>
+
+  <!-- شاشة النتيجة والتصحيح -->
+  <div id="v-res" class="hide">
+    <div class="letter-box" style="padding:12px">
+      <div class="lbl" id="whoStop">خلص!</div>
+      <div class="lt" style="font-size:1.8rem" id="resLt">حرف: أ</div>
+    </div>
+    <div class="winner-banner" id="winBanner">🏆 جاري حساب النتيجة...</div>
+    <div id="resList"></div>
+    <button class="btn btn-p" id="addPtsBtn">اعتماد نقط الجولة وبدء واحدة جديدة</button>
+    <button class="btn btn-s" id="nextBtn">تخطي لجولة جديدة 🎲</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
+const $=id=>document.getElementById(id);
+
+const CATS=['ولد','بنت','حيوان','جماد','بلد'];
+const LETTERS=['أ','ب','ت','ث','ج','ح','خ','د','ر','ز','س','ش','ص','ط','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+
+// توحيد الحروف العربية (الهمزات والتشكيل والياء والألف المقصورة والتاء المربوطة)
+function norm(str){
+  if(!str)return '';
+  return str.trim()
+    .replace(/[\u064B-\u065F\u0670]/g,'')
+    .replace(/[أإآٱ]/g,'ا')
+    .replace(/ة/g,'ه')
+    .replace(/ى/g,'ي')
+    .replace(/\s+/g,' ');
+}
+function startsWithLetter(word,lt){
+  const w=norm(word), l=norm(lt);
+  if(!w)return false;
+  return w[0]===l;
+}
+
+let me,other,ch,otherOn=false,myName='أنت',otherName='الطرف التاني';
+let state='idle',round=0,letter='',myScore=0,otScore=0;
+let myAns={},otAns={},myMarks={},otMarks={};
+
+const send=(event,payload={})=>{if(ch)ch.send({type:'broadcast',event,payload})};
+
+function show(v){
+  ['v-idle','v-play','v-res'].forEach(id=>$(id).classList.toggle('hide',id!==v));
+}
+function paintTop(){
+  $('conn').textContent=otherOn?'🟢 '+otherName+' متصل':'⚪ '+otherName+' مش متصل';
+  $('conn').className='chip '+(otherOn?'ok':'');
+  $('rnd').textContent='جولة '+round;
+  $('myNm').textContent=myName;
+  $('otNm').textContent=otherName;
+  $('myPt').textContent=myScore;
+  $('otPt').textContent=otScore;
+}
+
+function buildFields(){
+  const box=$('fields');box.innerHTML='';
+  CATS.forEach(c=>{
+    const d=document.createElement('div');d.className='field';
+    d.innerHTML=`<label>${c}</label><input type="text" data-c="${c}" placeholder="كلمة بحرف ${letter}...">`;
+    box.appendChild(d);
+  });
+}
+function collectMyAns(){
+  const o={};
+  document.querySelectorAll('#fields input').forEach(inp=>o[inp.dataset.c]=inp.value.trim());
+  return o;
+}
+
+function startRound(lt,r){
+  state='play';letter=lt;round=r;myAns={};otAns={};myMarks={};otMarks={};
+  $('curLt').textContent=lt;
+  buildFields();
+  paintTop();
+  show('v-play');
+}
+
+function autoEvaluate(){
+  CATS.forEach(c=>{
+    const w1=norm(myAns[c]), w2=norm(otAns[c]);
+    const ok1=startsWithLetter(w1,letter), ok2=startsWithLetter(w2,letter);
+    if(!ok1)myMarks[c]=0;
+    else if(ok2&&w1===w2)myMarks[c]=5;
+    else myMarks[c]=10;
+
+    if(!ok2)otMarks[c]=0;
+    else if(ok1&&w1===w2)otMarks[c]=5;
+    else otMarks[c]=10;
+  });
+}
+
+function updateWinnerBanner(){
+  let mAdd=0,oAdd=0;
+  CATS.forEach(c=>{mAdd+=(myMarks[c]||0);oAdd+=(otMarks[c]||0)});
+  if(mAdd>oAdd)$('winBanner').textContent=`🏆 ${myName} كسب الجولة! (+${mAdd} مقابل +${oAdd})`;
+  else if(oAdd>mAdd)$('winBanner').textContent=`🏆 ${otherName} كسب الجولة! (+${oAdd} مقابل +${mAdd})`;
+  else $('winBanner').textContent=`🤝 تعادل الجولة! (+${mAdd} لكل واحد)`;
+}
+
+function badgeText(v){
+  if(v===10)return '✅ +10';
+  if(v===5)return '🤝 +5';
+  return '❌ 0';
+}
+
+function renderResults(stopper,recalc=false){
+  state='res';
+  $('whoStop').textContent=stopper+' قال: أوتوبيس كومبليت!';
+  $('resLt').textContent='حرف: '+letter;
+  if(recalc||Object.keys(myMarks).length===0)autoEvaluate();
+
+  const list=$('resList');list.innerHTML='';
+  CATS.forEach(c=>{
+    const a1=myAns[c]||'', a2=otAns[c]||'';
+    const mV=myMarks[c], oV=otMarks[c];
+    const mNote=!a1?'فاضية':(!startsWithLetter(a1,letter)?'مش بحرف '+letter:'');
+    const oNote=!a2?'فاضية':(!startsWithLetter(a2,letter)?'مش بحرف '+letter:'');
+
+    const card=document.createElement('div');card.className='res-card';
+    card.innerHTML=`
+      <div class="res-head">${c}</div>
+      <div class="res-row">
+        <div class="ans st-${mV}" id="box-me-${c}">
+          <div class="who"><span>${myName}</span><span id="bd-me-${c}">${badgeText(mV)}</span></div>
+          <div class="val">${a1||'—'}</div>
+          ${mNote?`<div class="note">${mNote}</div>`:''}
+          <div class="pts-btns" data-w="me" data-c="${c}">
+            <button data-v="0" class="${mV===0?'on-0':''}">0</button>
+            <button data-v="5" class="${mV===5?'on-5':''}">5</button>
+            <button data-v="10" class="${mV===10?'on-10':''}">10</button>
+          </div>
+        </div>
+        <div class="ans st-${oV}" id="box-ot-${c}">
+          <div class="who"><span>${otherName}</span><span id="bd-ot-${c}">${badgeText(oV)}</span></div>
+          <div class="val">${a2||'—'}</div>
+          ${oNote?`<div class="note">${oNote}</div>`:''}
+          <div class="pts-btns" data-w="ot" data-c="${c}">
+            <button data-v="0" class="${oV===0?'on-0':''}">0</button>
+            <button data-v="5" class="${oV===5?'on-5':''}">5</button>
+            <button data-v="10" class="${oV===10?'on-10':''}">10</button>
+          </div>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll('.pts-btns button').forEach(b=>{
+    b.onclick=()=>{
+      const p=b.parentElement,w=p.dataset.w,c=p.dataset.c,val=+b.dataset.v;
+      if(w==='me')myMarks[c]=val;else otMarks[c]=val;
+      p.querySelectorAll('button').forEach(x=>x.className='');
+      b.className='on-'+val;
+      $('box-'+w+'-'+c).className='ans st-'+val;
+      $('bd-'+w+'-'+c).textContent=badgeText(val);
+      updateWinnerBanner();
+    };
+  });
+  updateWinnerBanner();
+  show('v-res');
+}
+
+function triggerNewRound(){
+  const lt=LETTERS[Math.floor(Math.random()*LETTERS.length)];
+  const r=round+1;
+  startRound(lt,r);
+  send('start',{letter:lt,round:r});
+}
+
+$('startBtn').onclick=triggerNewRound;
+$('nextBtn').onclick=triggerNewRound;
+
+$('busBtn').onclick=()=>{
+  if(state!=='play')return;
+  myAns=collectMyAns();
+  send('stop',{by:myName,ans:myAns});
+  renderResults(myName,true);
+};
+
+$('addPtsBtn').onclick=()=>{
+  let mAdd=0,oAdd=0;
+  CATS.forEach(c=>{mAdd+=(myMarks[c]||0);oAdd+=(otMarks[c]||0)});
+  myScore+=mAdd;otScore+=oAdd;
+  paintTop();
+  send('score',{myScore:otScore,otScore:myScore});
+  triggerNewRound();
+};
+
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  me=session.user.id;
+  const {data:ps}=await sb.from('profiles').select('id,display_name');
+  const meP=(ps||[]).find(p=>p.id===me);
+  other=(ps||[]).find(p=>p.id!==me);
+  if(meP&&meP.display_name)myName=meP.display_name;
+  if(!other){$('idleTxt').textContent='الطرف التاني لسه ما سجّلش';return}
+  if(other.display_name)otherName=other.display_name;
+  paintTop();
+
+  ch=sb.channel('bus-'+[me,other.id].sort().join(''),{config:{broadcast:{self:false},presence:{key:me}}});
+  ch.on('presence',{event:'sync'},()=>{otherOn=!!ch.presenceState()[other.id];paintTop()})
+    .on('broadcast',{event:'start'},({payload})=>startRound(payload.letter,payload.round))
+    .on('broadcast',{event:'stop'},({payload})=>{
+      myAns=collectMyAns();
+      otAns=payload.ans||{};
+      send('ans',{ans:myAns});
+      renderResults(payload.by||otherName,true);
+    })
+    .on('broadcast',{event:'ans'},({payload})=>{
+      otAns=payload.ans||{};
+      if(state==='res')renderResults($('whoStop').textContent.replace(' قال: أوتوبيس كومبليت!',''),true);
+    })
+    .on('broadcast',{event:'score'},({payload})=>{
+      myScore=payload.myScore;otScore=payload.otScore;paintTop();
+    })
+    .subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({at:Date.now()})}});
+})();
+</script>
+<script src="ring.js"></script>
+</body>
+</html>
