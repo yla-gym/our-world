@@ -1,554 +1,184 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>السينيما — Our World</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #070910;
-      --card: #111624;
-      --card-2: #171e31;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f6fc;
-      --muted: #98a2b8;
-      --accent: #6c63ff;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #151c32 0%, var(--bg) 60%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      padding: 16px;
-    }
-
-    .cinema-wrap {
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .topbar h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .back-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .panel {
-      background: rgba(17, 22, 36, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
-    }
-
-    .picker-box {
-      text-align: center;
-      padding: 18px 10px;
-    }
-
-    .picker-icon {
-      font-size: 2.6rem;
-      margin-bottom: 8px;
-    }
-
-    .picker-title {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .picker-desc {
-      margin: 0 auto 18px;
-      max-width: 480px;
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.6;
-    }
-
-    .cinema-pickers {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 520px) {
-      .cinema-pickers {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .btn-pick {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
-    }
-
-    .btn-pick:active {
-      transform: scale(0.98);
-    }
-
-    .btn-files {
-      background: linear-gradient(135deg, #5b52f7, #7b61ff);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .btn-media {
-      background: var(--card-2);
-    }
-
-    .btn-secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-    }
-
-    .file-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .file-name {
-      font-weight: 700;
-      word-break: break-all;
-    }
-
-    .file-sub {
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .badge {
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    .badge-ok {
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .badge-warn {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .badge-wait {
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.25);
-    }
-
-    .player-stage {
-      display: none;
-    }
-
-    .player-stage.active {
-      display: block;
-    }
-
-    video {
-      width: 100%;
-      max-height: 62vh;
-      background: #000;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .status-note {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-  </style>
+<meta charset="utf-8">
+<title>السينيما - Our World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#070a0f;--slate:#161c26;--glow:#3b82f6;--moon:#e2e8f0;--rose:#93c5fd;--mute:#94a3b8;--head:'Reem Kufi','Tajawal',sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(80% 40% at 50% 0,rgba(59,130,246,.22),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);min-height:100dvh;
+ padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1e293b}
+.hd h1{font-family:var(--head);font-weight:500;font-size:1.4rem;flex:1}
+.bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
+.wrap{max-width:760px;margin:auto;padding:14px}
+.scr{position:relative;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 60px rgba(59,130,246,.28);border:1px solid #334155;aspect-ratio:16/9}
+.scr video{width:100%;height:100%;display:none;background:#000}
+.scr.has video{display:block}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;color:var(--mute)}
+.scr.has .ph{display:none}
+.ph .ic{font-size:3rem}
+.add{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;padding:12px 22px;border-radius:14px;font-size:1.05rem;box-shadow:0 8px 30px rgba(59,130,246,.32)}
+#tap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:3}
+#tap.on{display:flex}
+.ctl{display:none;align-items:center;gap:10px;margin-top:12px;background:rgba(22,28,38,.78);border:1px solid #334155;border-radius:14px;padding:8px 10px}
+.has+.ctl,.ctl.on{display:flex}
+.ctl button{font-size:1.4rem;width:40px;height:40px;border-radius:50%;flex:none}
+input[type=range]{accent-color:#3b82f6;min-width:0}
+#sk{flex:1}
+#vl{width:70px}
+.tm{font-size:.85rem;color:var(--mute);direction:ltr;min-width:88px;text-align:center}
+.info{margin-top:14px}
+.info h2{font-family:var(--head);font-weight:500;font-size:1.2rem;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:5px 12px;border-radius:999px;background:rgba(22,28,38,.8);border:1px solid #334155;font-size:.85rem}
+.ok{border-color:#16a34a;color:#86efac}.warn{border-color:#d97706;color:#fcd34d}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row button{padding:10px 16px;border-radius:12px;background:rgba(22,28,38,.8);border:1px solid #334155}
+.row .dg{background:#3b1220;border-color:#7f1d1d;color:#fecaca}
+.seats{display:flex;justify-content:center;gap:34px;margin-top:22px}
+.seats svg{width:84px;height:auto;animation:bob 3.4s ease-in-out infinite}
+.seats svg:last-child{animation-delay:-1.7s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.note{color:var(--mute);font-size:.85rem;line-height:1.8;margin-top:16px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
 <body>
-  <div class="cinema-wrap">
-    <div class="topbar">
-      <h1>🎬 السينيما</h1>
-      <a href="index.html" class="back-btn">العودة</a>
-    </div>
-
-    <div class="panel">
-      <div id="picker-box" class="picker-box">
-        <div class="picker-icon">🍿</div>
-        <h2 class="picker-title">اختر الفيلم من جهازك</h2>
-        <p class="picker-desc">
-          خلي الطرف التاني يختار نفس ملف الفيلم من جهازه عشان يظهر التطابق ويتزامن التشغيل والإيقاف والتقديم بينكم.
-        </p>
-
-        <div class="cinema-pickers">
-          <button type="button" id="btn-pick-files" class="btn-pick btn-files">
-            📁 من الملفات
-          </button>
-          <button type="button" id="btn-pick-media" class="btn-pick btn-media">
-            🎞️ من الصور والفيديو
-          </button>
-        </div>
-      </div>
-
-      <input
-        type="file"
-        id="fl-files"
-        accept=".mp4,.mkv,.avi,.mov,.webm,.m4v,.3gp,.ts,video/*"
-        hidden
-      />
-      <input
-        type="file"
-        id="fl-media"
-        accept="video/*,image/*"
-        hidden
-      />
-
-      <div id="player-stage" class="player-stage">
-        <div class="meta-bar">
-          <div class="file-info">
-            <span id="local-file-name" class="file-name">—</span>
-            <span id="local-file-sub" class="file-sub">—</span>
-          </div>
-          <span id="match-badge" class="badge badge-wait">في انتظار الطرف الآخر...</span>
-        </div>
-
-        <video id="video-player" controls playsinline preload="metadata"></video>
-
-        <div class="controls-row">
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="btn-sync-now" class="btn-secondary">🔄 مزامنة الآن</button>
-            <button type="button" id="btn-change-movie" class="btn-secondary">🎞️ تغيير الفيلم</button>
-          </div>
-          <span id="peer-status" class="file-sub">حالة المزامنة: جاهز</span>
-        </div>
-
-        <div id="status-note" class="status-note"></div>
-      </div>
-    </div>
+<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><h1>🎬 السينيما</h1></div>
+<div class="wrap">
+  <div class="scr" id="sc">
+    <video id="v" playsinline></video>
+    <div class="ph"><div class="ic">🍿</div><div>اختار الفيلم من جهازك، وخلّي التاني يختار نفس الفيلم من جهازه.</div><button class="add" id="ad">إضافة فيلم +</button></div>
+    <div id="tap"><button class="add" id="tp">اضغط للتشغيل ▶</button></div>
   </div>
+  <div class="ctl" id="cl">
+    <button id="pp" aria-label="تشغيل / إيقاف">▶</button>
+    <input type="range" id="sk" min="0" max="1000" value="0" aria-label="التقديم والتأخير">
+    <span class="tm" id="tm">0:00 / 0:00</span>
+    <input type="range" id="vl" min="0" max="1" step="0.05" value="1" aria-label="الصوت">
+    <button id="rs" aria-label="من البداية">⏮</button>
+    <button id="fs" aria-label="ملء الشاشة">⛶</button>
+  </div>
+  <div class="info">
+    <h2 id="mn">لسه مفيش فيلم</h2>
+    <div class="chips" id="ch"></div>
+    <div class="row"><button id="ad2">اختيار فيلم تاني</button><button class="dg" id="en" style="display:none">إنهاء الفيلم 🗑️</button></div>
+  </div>
+  <div class="seats" aria-hidden="true">
+    <svg viewBox="0 0 120 130"><ellipse cx="60" cy="86" rx="34" ry="32" fill="#111622"/><path d="M26 92 Q8 100 10 118 Q30 108 40 100Z" fill="#0b0e17"/><circle cx="60" cy="46" r="26" fill="#182032"/><path d="M38 44 L12 52 L38 58Z" fill="#60a5fa"/><circle cx="52" cy="40" r="7" fill="#f8fafc"/><circle cx="50" cy="40" r="3.4" fill="#070a0f"/></svg>
+    <svg viewBox="0 0 120 130"><path d="M94 96 Q122 90 116 62 Q112 80 92 84Z" fill="#64748b"/><ellipse cx="58" cy="88" rx="32" ry="30" fill="#94a3b8"/><ellipse cx="58" cy="94" rx="18" ry="18" fill="#e2e8f0"/><path d="M30 28 L36 8 L52 22Z M88 28 L82 8 L66 22Z" fill="#64748b"/><circle cx="59" cy="44" r="27" fill="#cbd5e1"/><path d="M32 40 Q59 28 86 40 Q84 56 70 54 Q59 50 48 54 Q34 56 32 40Z" fill="#1e293b"/><circle cx="48" cy="43" r="4.5" fill="#f8fafc"/><circle cx="70" cy="43" r="4.5" fill="#f8fafc"/><circle cx="48.5" cy="43.5" r="2.2" fill="#070a0f"/><circle cx="70.5" cy="43.5" r="2.2" fill="#070a0f"/></svg>
+  </div>
+  <p class="note">الفيلم بيتشغّل من ملف على جهاز كل واحد فيكم (مفيش رفع ولا استهلاك إنترنت للفيديو)، والتشغيل والإيقاف والتقديم بيتزامنوا بينكم لحظيًا. استخدموا نفس الملف بالظبط. صيغة MP4 أضمن على الموبايل.</p>
+</div>
+<input type="file" id="fl" accept="video/*" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
+const $=id=>document.getElementById(id);
+const v=$('v');
+let me,other,ch,file=null,dur=0,remote=null,otherOn=false,ignoreUntil=0,leader=false,hb,url=null,names={};
+const ft=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const mb=n=>(n/1048576>=1024?(n/1073741824).toFixed(2)+' جيجا':Math.round(n/1048576)+' ميجا');
+const send=(event,payload={})=>{if(ch)ch.send({type:'broadcast',event,payload})};
+const quiet=(ms=900)=>{ignoreUntil=Date.now()+ms};
+const isQuiet=()=>Date.now()<ignoreUntil;
 
-  <script>
-    // ضع بيانات مشروع Supabase الخاصة بك هنا إذا لم تكن مضبوطة بالفعل
-    const SUPABASE_URL = window.SUPABASE_URL || 'https://YOUR-PROJECT.supabase.co';
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'YOUR-ANON-KEY';
-    const ROOM_CHANNEL_NAME = 'our-world-cinema-room';
+function chip(t,c){const s=document.createElement('span');s.className='chip '+(c||'');s.textContent=t;$('ch').appendChild(s)}
+function paint(){
+  $('sc').classList.toggle('has',!!file);$('cl').classList.toggle('on',!!file);
+  $('mn').textContent=file?file.name:'لسه مفيش فيلم';
+  $('en').style.display=file||remote?'inline-block':'none';
+  const c=$('ch');c.innerHTML='';
+  const who=(other&&other.display_name)||'الطرف التاني';
+  if(file){chip('📁 '+mb(file.size));if(dur)chip('⏱️ '+ft(dur));chip('✅ الفيلم جاهز عندك','ok')}
+  else chip('⏳ لسه ما اخترتش فيلم');
+  chip(otherOn?'🟢 '+who+' متصل':'⚪ '+who+' مش متصل',otherOn?'ok':'');
+  if(remote)chip(file?(match()?'🔗 نفس الفيلم عند '+who:'⚠️ الملفين مختلفين، التزامن ممكن يبقى غلط'):'🎬 '+who+' اختار: '+remote.name,file?(match()?'ok':'warn'):'');
+  else if(otherOn&&file)chip('⏳ '+who+' لسه ما اختارش الفيلم');
+  if(file)chip(v.paused?'⏸️ متوقف':'▶️ شغال');
+}
+function match(){return file&&remote&&file.name===remote.name&&file.size===remote.size&&Math.abs(dur-remote.dur)<1.5}
 
-    const supabaseClient = (typeof supabase !== 'undefined' && SUPABASE_URL.startsWith('http'))
-      ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+function load(f){
+  if(url)URL.revokeObjectURL(url);
+  file=f;dur=0;url=URL.createObjectURL(f);v.src=url;leader=false;paint();
+}
+function clearLocal(){
+  clearInterval(hb);try{v.pause()}catch(e){}v.removeAttribute('src');v.load();
+  if(url)URL.revokeObjectURL(url);url=null;file=null;dur=0;remote=null;paint();
+}
+v.addEventListener('loadedmetadata',()=>{dur=v.duration;paint();send('file',{name:file.name,size:file.size,dur});});
+$('ad').onclick=$('ad2').onclick=()=>$('fl').click();
+$('fl').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(f)};
 
-    const btnPickFiles = document.getElementById('btn-pick-files');
-    const btnPickMedia = document.getElementById('btn-pick-media');
-    const flFiles = document.getElementById('fl-files');
-    const flMedia = document.getElementById('fl-media');
+/* التحكم المحلي يتبعت للتاني */
+v.addEventListener('play',()=>{paint();if(isQuiet())return;leader=true;send('ctl',{act:'play',t:v.currentTime});startHb()});
+v.addEventListener('pause',()=>{paint();if(isQuiet())return;leader=true;send('ctl',{act:'pause',t:v.currentTime})});
+v.addEventListener('seeked',()=>{if(isQuiet())return;leader=true;send('ctl',{act:'seek',t:v.currentTime,playing:!v.paused})});
+v.addEventListener('timeupdate',()=>{
+  $('tm').textContent=ft(v.currentTime)+' / '+ft(dur);
+  if(dur&&document.activeElement!==$('sk'))$('sk').value=Math.round(v.currentTime/dur*1000);
+  $('pp').textContent=v.paused?'▶':'⏸';
+});
+function startHb(){clearInterval(hb);hb=setInterval(()=>{if(leader&&!v.paused)send('hb',{t:v.currentTime,playing:true})},4000)}
 
-    const pickerBox = document.getElementById('picker-box');
-    const playerStage = document.getElementById('player-stage');
-    const videoEl = document.getElementById('video-player');
-    const localFileNameEl = document.getElementById('local-file-name');
-    const localFileSubEl = document.getElementById('local-file-sub');
-    const matchBadgeEl = document.getElementById('match-badge');
-    const peerStatusEl = document.getElementById('peer-status');
-    const statusNoteEl = document.getElementById('status-note');
-    const btnSyncNow = document.getElementById('btn-sync-now');
-    const btnChangeMovie = document.getElementById('btn-change-movie');
+/* تنفيذ أوامر التاني */
+async function apply(t,playing){
+  if(!file)return;
+  quiet(1500);
+  if(typeof t==='number'&&Math.abs(v.currentTime-t)>0.7)v.currentTime=t;
+  if(playing===true&&v.paused){try{await v.play();$('tap').classList.remove('on')}catch(e){$('tap').classList.add('on')}}
+  else if(playing===false&&!v.paused)v.pause();
+}
+$('tp').onclick=async()=>{$('tap').classList.remove('on');quiet(1500);try{await v.play()}catch(e){}};
 
-    let currentObjectUrl = null;
-    let localMeta = null;
-    let remoteMeta = null;
-    let isApplyingRemoteAction = false;
-    let roomChannel = null;
-    const clientId = 'user_' + Math.random().toString(36).slice(2, 10);
+$('pp').onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+$('sk').oninput=()=>{if(dur)v.currentTime=$('sk').value/1000*dur};
+$('vl').oninput=()=>{v.volume=$('vl').value};
+$('rs').onclick=()=>{v.currentTime=0;v.play().catch(()=>{})};
+$('fs').onclick=()=>{const s=$('sc');if(s.requestFullscreen)s.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+$('en').onclick=()=>{
+  if(!confirm('تنهي الفيلم عند الاتنين؟ (مش هيتحذف أي ملف من أجهزتكم)'))return;
+  send('end');clearLocal();
+};
 
-    function formatBytes(bytes) {
-      if (!bytes && bytes !== 0) return '0 B';
-      const units = ['B', 'KB', 'MB', 'GB'];
-      const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-      return (bytes / Math.pow(1024, idx)).toFixed(idx === 0 ? 0 : 1) + ' ' + units[idx];
-    }
-
-    function formatDuration(sec) {
-      if (!sec || Number.isNaN(sec)) return 'غير معروفة';
-      const mins = Math.floor(sec / 60);
-      const rem = Math.floor(sec % 60);
-      return `${mins}:${String(rem).padStart(2, '0')}`;
-    }
-
-    function clearLocal() {
-      if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = null;
-      }
-      videoEl.removeAttribute('src');
-      videoEl.load();
-      localMeta = null;
-    }
-
-    function evaluateMatch() {
-      if (!localMeta) {
-        matchBadgeEl.className = 'badge badge-wait';
-        matchBadgeEl.textContent = 'اختر فيلمًا للبدء';
-        return;
-      }
-      if (!remoteMeta) {
-        matchBadgeEl.className = 'badge badge-wait';
-        matchBadgeEl.textContent = '⏳ في انتظار اختيار نفس الفيلم عند الطرف الآخر';
-        return;
-      }
-
-      const sameName = localMeta.name === remoteMeta.name;
-      const sameSize = Math.abs(localMeta.size - remoteMeta.size) <= 1024;
-      const sameDur = (!localMeta.duration || !remoteMeta.duration)
-        ? true
-        : Math.abs(localMeta.duration - remoteMeta.duration) <= 3;
-
-      if (sameName && sameSize && sameDur) {
-        matchBadgeEl.className = 'badge badge-ok';
-        matchBadgeEl.textContent = '🔗 نفس الفيلم متطابق — المزامنة نشطة';
-      } else {
-        matchBadgeEl.className = 'badge badge-warn';
-        matchBadgeEl.textContent = '⚠️ الملفين مختلفين في الاسم أو الحجم (التزامن شغال)';
-      }
-    }
-
-    function broadcastEvent(type, payload = {}) {
-      if (!roomChannel) return;
-      roomChannel.send({
-        type: 'broadcast',
-        event: 'cinema_sync',
-        payload: {
-          sender: clientId,
-          type,
-          ...payload,
-          at: Date.now()
-        }
-      });
-    }
-
-    function handleLocalMovieFile(file) {
-      if (!file) return;
-      clearLocal();
-
-      currentObjectUrl = URL.createObjectURL(file);
-      videoEl.src = currentObjectUrl;
-
-      localMeta = {
-        name: file.name,
-        size: file.size,
-        duration: 0
-      };
-
-      localFileNameEl.textContent = file.name;
-      localFileSubEl.textContent = `الحجم: ${formatBytes(file.size)} • المدة: جاري القراءة...`;
-      pickerBox.style.display = 'none';
-      playerStage.classList.add('active');
-      statusNoteEl.textContent = 'الملف يعمل محليًا على جهازك بدون رفع على السيرفر.';
-
-      videoEl.addEventListener('loadedmetadata', () => {
-        const dur = Number.isFinite(videoEl.duration) ? Math.round(videoEl.duration) : 0;
-        if (localMeta) {
-          localMeta.duration = dur;
-        }
-        localFileSubEl.textContent = `الحجم: ${formatBytes(file.size)} • المدة: ${formatDuration(dur)}`;
-        evaluateMatch();
-        broadcastEvent('meta', { meta: localMeta });
-      }, { once: true });
-
-      evaluateMatch();
-      broadcastEvent('meta', { meta: localMeta });
-    }
-
-    btnPickFiles?.addEventListener('click', () => {
-      flFiles?.click();
-    });
-
-    btnPickMedia?.addEventListener('click', () => {
-      flMedia?.click();
-    });
-
-    flFiles?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) handleLocalMovieFile(file);
-      e.target.value = '';
-    });
-
-    flMedia?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) handleLocalMovieFile(file);
-      e.target.value = '';
-    });
-
-    btnChangeMovie?.addEventListener('click', () => {
-      clearLocal();
-      playerStage.classList.remove('active');
-      pickerBox.style.display = 'block';
-      evaluateMatch();
-    });
-
-    btnSyncNow?.addEventListener('click', () => {
-      if (!localMeta) return;
-      broadcastEvent('state', {
-        playing: !videoEl.paused,
-        currentTime: videoEl.currentTime || 0,
-        meta: localMeta
-      });
-      peerStatusEl.textContent = 'حالة المزامنة: تم إرسال حالة التشغيل الحالية';
-    });
-
-    videoEl.addEventListener('play', () => {
-      if (isApplyingRemoteAction || !localMeta) return;
-      broadcastEvent('play', { currentTime: videoEl.currentTime || 0, meta: localMeta });
-    });
-
-    videoEl.addEventListener('pause', () => {
-      if (isApplyingRemoteAction || !localMeta) return;
-      broadcastEvent('pause', { currentTime: videoEl.currentTime || 0, meta: localMeta });
-    });
-
-    videoEl.addEventListener('seeked', () => {
-      if (isApplyingRemoteAction || !localMeta) return;
-      broadcastEvent('seek', { currentTime: videoEl.currentTime || 0, meta: localMeta });
-    });
-
-    function initRealtimeSync() {
-      if (!supabaseClient) {
-        peerStatusEl.textContent = 'حالة المزامنة: وضع محلي (أضف بيانات Supabase للتزامن المباشر)';
-        return;
-      }
-
-      roomChannel = supabaseClient.channel(ROOM_CHANNEL_NAME, {
-        config: { broadcast: { self: false } }
-      });
-
-      roomChannel
-        .on('broadcast', { event: 'cinema_sync' }, async ({ payload }) => {
-          if (!payload || payload.sender === clientId) return;
-
-          if (payload.meta) {
-            remoteMeta = payload.meta;
-            evaluateMatch();
-          }
-
-          if (!videoEl.src) return;
-
-          isApplyingRemoteAction = true;
-          try {
-            if (typeof payload.currentTime === 'number') {
-              const drift = Math.abs((videoEl.currentTime || 0) - payload.currentTime);
-              if (drift > 1.2) {
-                videoEl.currentTime = payload.currentTime;
-              }
-            }
-
-            if (payload.type === 'play') {
-              await videoEl.play().catch(() => {});
-              peerStatusEl.textContent = 'حالة المزامنة: الطرف الآخر شغّل الفيلم';
-            } else if (payload.type === 'pause') {
-              videoEl.pause();
-              peerStatusEl.textContent = 'حالة المزامنة: الطرف الآخر أوقف الفيلم مؤقتًا';
-            } else if (payload.type === 'seek') {
-              peerStatusEl.textContent = `حالة المزامنة: تم الانتقال إلى ${formatDuration(payload.currentTime)}`;
-            } else if (payload.type === 'state') {
-              if (payload.playing) {
-                await videoEl.play().catch(() => {});
-              } else {
-                videoEl.pause();
-              }
-              peerStatusEl.textContent = 'حالة المزامنة: تمت المزامنة مع الطرف الآخر';
-            }
-          } finally {
-            setTimeout(() => {
-              isApplyingRemoteAction = false;
-            }, 180);
-          }
-        })
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            peerStatusEl.textContent = 'حالة المزامنة: متصل بالغرفة';
-            if (localMeta) {
-              broadcastEvent('meta', { meta: localMeta });
-            }
-          }
-        });
-    }
-
-    window.addEventListener('beforeunload', () => {
-      clearLocal();
-      if (roomChannel && supabaseClient) {
-        supabaseClient.removeChannel(roomChannel);
-      }
-    });
-
-    initRealtimeSync();
-  </script>
+function announce(){
+  if(file&&dur)send('file',{name:file.name,size:file.size,dur});
+  if(file)send('sync',{t:v.currentTime,playing:!v.paused});
+}
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  me=session.user.id;
+  const {data:ps}=await sb.from('profiles').select('id,display_name');
+  other=(ps||[]).find(p=>p.id!==me);
+  if(!other){$('mn').textContent='الطرف التاني لسه ما سجّلش';return}
+  paint();
+  ch=sb.channel('cinema-'+[me,other.id].sort().join(''),{config:{broadcast:{self:false},presence:{key:me}}});
+  ch.on('presence',{event:'sync'},()=>{otherOn=!!ch.presenceState()[other.id];paint()})
+    .on('presence',{event:'join'},({key})=>{if(key===other.id)announce()})
+    .on('broadcast',{event:'hello'},announce)
+    .on('broadcast',{event:'file'},({payload})=>{remote=payload;paint();if(file)send('sync',{t:v.currentTime,playing:!v.paused})})
+    .on('broadcast',{event:'ctl'},({payload})=>{
+      leader=false;
+      if(payload.act==='play')apply(payload.t,true);
+      else if(payload.act==='pause')apply(payload.t,false);
+      else apply(payload.t,payload.playing);
+    })
+    .on('broadcast',{event:'hb'},({payload})=>{if(!file||leader)return;if(Math.abs(v.currentTime-payload.t)>1.5||v.paused)apply(payload.t,true)})
+    .on('broadcast',{event:'sync'},({payload})=>{if(file&&!leader)apply(payload.t,payload.playing)})
+    .on('broadcast',{event:'end'},()=>{clearLocal();$('mn').textContent='التاني أنهى الفيلم'})
+    .subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({at:Date.now()});send('hello')}});
+})();
+</script>
+<script src="ring.js"></script>
 </body>
 </html>
