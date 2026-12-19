@@ -114,8 +114,9 @@ button{background:none;border:0;cursor:pointer}
 const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
 const $=id=>document.getElementById(id);
 
-const CATS=['ولد','بنت','حيوان','جماد','بلد'];
+const CATS=['ولد','بنت','حيوان','نبات','جماد','بلد'];
 const LETTERS=['أ','ب','ت','ث','ج','ح','خ','د','ر','ز','س','ش','ص','ط','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+const MIN_WORD_LEN=2;
 
 // توحيد الحروف العربية (الهمزات والتشكيل والياء والألف المقصورة والتاء المربوطة)
 function norm(str){
@@ -127,10 +128,18 @@ function norm(str){
     .replace(/ى/g,'ي')
     .replace(/\s+/g,' ');
 }
-function startsWithLetter(word,lt){
+function isValidWord(word,lt){
   const w=norm(word), l=norm(lt);
-  if(!w)return false;
+  if(!w||w.length<MIN_WORD_LEN)return false;
   return w[0]===l;
+}
+function answerNote(word,lt){
+  const clean=(word||'').trim();
+  const w=norm(clean);
+  if(!clean)return'فاضية';
+  if(w.length<MIN_WORD_LEN)return'لازم حرفين على الأقل';
+  if(!isValidWord(clean,lt))return'مش بحرف '+lt;
+  return '';
 }
 
 let me,other,ch,otherOn=false,myName='أنت',otherName='الطرف التاني';
@@ -177,7 +186,7 @@ function startRound(lt,r){
 function autoEvaluate(){
   CATS.forEach(c=>{
     const w1=norm(myAns[c]), w2=norm(otAns[c]);
-    const ok1=startsWithLetter(w1,letter), ok2=startsWithLetter(w2,letter);
+    const ok1=isValidWord(w1,letter), ok2=isValidWord(w2,letter);
     if(!ok1)myMarks[c]=0;
     else if(ok2&&w1===w2)myMarks[c]=5;
     else myMarks[c]=10;
@@ -212,8 +221,8 @@ function renderResults(stopper,recalc=false){
   CATS.forEach(c=>{
     const a1=myAns[c]||'', a2=otAns[c]||'';
     const mV=myMarks[c], oV=otMarks[c];
-    const mNote=!a1?'فاضية':(!startsWithLetter(a1,letter)?'مش بحرف '+letter:'');
-    const oNote=!a2?'فاضية':(!startsWithLetter(a2,letter)?'مش بحرف '+letter:'');
+    const mNote=answerNote(a1,letter);
+    const oNote=answerNote(a2,letter);
 
     const card=document.createElement('div');card.className='res-card';
     card.innerHTML=`
