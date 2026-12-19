@@ -151,10 +151,40 @@
     const { data: ps } = await sb.from('profiles').select('id,display_name');
     const names = new Map((ps || []).map(p => [p.id, p.display_name]));
 
+    async function syncUnreadFromDb() {
+      if (onChatPage && !document.hidden) {
+        writeUnread(0);
+        return;
+      }
+      const { count, error } = await sb
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .neq('sender', me)
+        .is('read_at', null);
+
+      if (!error && typeof count === 'number') {
+        writeUnread(count);
+      }
+    }
+
+    await syncUnreadFromDb();
+
+    window.addEventListener('ow-unread-sync', () => setChatBadge(readUnread()));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncUnreadFromDb();
+    });
+
     sb.channel('ow-global-msg-notify')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => {
         const m = payload.new;
         if (!m || m.sender === me) return;
+
+        if (payload.eventType === 'UPDATE' && m.read_at) {
+          syncUnreadFromDb();
+          return;
+        }
+
+        if (payload.eventType !== 'INSERT') return;
         if (onChatPage && !document.hidden) {
           writeUnread(0);
           return;
