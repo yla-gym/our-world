@@ -26,7 +26,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
 .hd b{font-family:var(--head);font-size:1.2rem;display:block}
 .cl{font-size:1.5rem;text-decoration:none;padding:6px 8px}
-.bgm-hd{font-size:1.05rem;line-height:1;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 10px;align-self:center;background:rgba(22,28,38,.7)}
 #ow-bgm-toggle{display:none!important}
 .hd small{color:var(--mute);font-size:.8rem}
 .on{color:#86efac!important}
@@ -76,7 +75,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="memories.html" aria-label="ذكريات" style="font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a><button id="bgm-btn" class="bgm-hd" type="button" aria-label="كتم أو تشغيل الموسيقى">🎵</button><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
+<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="memories.html" aria-label="ذكريات" style="font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
@@ -101,29 +100,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9');
 const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
+const UNREAD_KEY='ow_chat_unread';
 
-(()=>{
-  const MUTE_KEY='ow_bgm_muted';
-  const btn=$('bgm-btn');
-  if(!btn)return;
-  const sync=()=>{
-    const muted=localStorage.getItem(MUTE_KEY)==='1';
-    btn.textContent=muted?'🔇':'🎵';
-  };
-  btn.addEventListener('click',()=>{
-    const muted=localStorage.getItem(MUTE_KEY)==='1';
-    localStorage.setItem(MUTE_KEY,muted?'0':'1');
-    sync();
-    const audio=document.getElementById('ow-bgm-audio');
-    if(audio){
-      audio.muted=!muted;
-      if(muted)audio.play().catch(()=>{});
-      else audio.pause();
-    }
-  });
-  window.addEventListener('storage',e=>{if(e.key===MUTE_KEY)sync()});
-  sync();
-})();
+function clearUnreadLocal(){
+  try{localStorage.setItem(UNREAD_KEY,'0')}catch(e){}
+  window.dispatchEvent(new Event('ow-unread-sync'));
+}
+clearUnreadLocal();
 
 let _inv=false;
 function listenInvites(myId){
@@ -283,7 +266,8 @@ function status(){
   }else tp.classList.remove('on2');
 }
 async function markRead(){
-  if(document.hidden)return;
+  if(document.hidden||!other)return;
+  clearUnreadLocal();
   const t=new Date().toISOString();
   await sb.from('messages').update({read_at:t,delivered_at:t}).eq('sender',other.id).is('read_at',null);
 }
@@ -347,6 +331,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.
 init();
 </script>
 <script src="ring.js"></script>
-<script src="bgm.js"></script>
+<script src="notify.js"></script>
 </body>
 </html>
