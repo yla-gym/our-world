@@ -69,6 +69,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #tx:focus{border-color:var(--glow)}
 #sd{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
 .rec{background:#dc2626!important;animation:pl 1s infinite}
+#vc{display:none;background:#16a34a;color:#fff;font-size:1.2rem!important}
+.cmp.recording #at,.cmp.recording #eb,.cmp.recording #tx,.cmp.recording #sd{display:none}
+.cmp.recording #vc{display:inline-flex;align-items:center;justify-content:center}
+#vt{display:none;flex:1;align-items:center;gap:8px;padding:10px 14px;border-radius:20px;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.45);color:#fecaca;font-size:.95rem}
+.cmp.recording #vt{display:flex}
 @keyframes pl{50%{opacity:.5}}
 .empty{margin:auto;color:var(--mute);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -80,11 +85,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
 <div id="emo"></div>
-<div class="cmp">
+<div class="cmp" id="cmp">
   <button id="at" aria-label="إرفاق">📎</button>
   <button id="eb" aria-label="إيموجي">😊</button>
   <textarea id="tx" rows="1" placeholder="اكتب رسالة…"></textarea>
+  <div id="vt"><span>● جاري التسجيل</span><b id="vtime">00:00</b></div>
   <button id="mc" aria-label="تسجيل صوتي">🎙️</button>
+  <button id="vc" aria-label="إرسال التسجيل">✓</button>
   <button id="sd" aria-label="إرسال">➤</button>
 </div>
 <input type="file" id="fl" accept="image/*,video/*" hidden>
@@ -123,7 +130,8 @@ function listenInvites(myId){
     d.append(t,a,x);document.body.appendChild(d);setTimeout(()=>d.remove(),30000);
   }).subscribe();
 }
-let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,chunks=[],lastTy=0;
+let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,recStream,chunks=[],lastTy=0;
+let cancelRec=false,recTimer=null,recSecs=0;
 const IMG={crow:'crow.png',raccoon:'raccoon.png'};
 let myChar=null;
 try{myChar=localStorage.getItem('ow_char')}catch(e){}
@@ -245,22 +253,57 @@ $('fl').onchange=async e=>{
   const kind=f.type.startsWith('video')?'video':'image';
   await upload(f,kind,(f.name.split('.').pop()||'bin').toLowerCase(),f.type);
 };
+
+function fmtSec(s){
+  const m=String(Math.floor(s/60)).padStart(2,'0');
+  const r=String(s%60).padStart(2,'0');
+  return `${m}:${r}`;
+}
+function resetVoiceUI(){
+  clearInterval(recTimer);recTimer=null;recSecs=0;
+  $('vtime').textContent='00:00';
+  $('cmp').classList.remove('recording');
+  const b=$('mc');b.classList.remove('rec');b.textContent='🎙️';b.setAttribute('aria-label','تسجيل صوتي');
+  if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null}
+  chunks=[];rec=null;
+}
 $('mc').onclick=async()=>{
   const b=$('mc');
-  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(rec&&rec.state==='recording'){
+    cancelRec=true;
+    rec.stop();
+    return;
+  }
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    cancelRec=false;
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
     const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
-    rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
-    rec.ondataavailable=e=>chunks.push(e.data);
+    rec=new MediaRecorder(recStream,mime?{mimeType:mime}:{});chunks=[];
+    rec.ondataavailable=e=>{if(!cancelRec&&e.data&&e.data.size>0)chunks.push(e.data)};
     rec.onstop=async()=>{
-      stream.getTracks().forEach(t=>t.stop());b.classList.remove('rec');
-      const type=rec.mimeType||'audio/mp4';
-      await upload(new Blob(chunks,{type}),'audio',type.includes('mp4')?'m4a':'webm',type.split(';')[0]);
+      const wasCancelled=cancelRec;
+      const snap=[...chunks];
+      const type=rec&&rec.mimeType?rec.mimeType:'audio/mp4';
+      resetVoiceUI();
+      if(wasCancelled||!snap.length)return;
+      await upload(new Blob(snap,{type}),'audio',type.includes('mp4')?'m4a':'webm',type.split(';')[0]);
     };
-    rec.start();b.classList.add('rec');
-  }catch(e){alert('اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح.')}
+    rec.start();
+    $('cmp').classList.add('recording');
+    b.classList.add('rec');b.textContent='✕';b.setAttribute('aria-label','إلغاء التسجيل');
+    recTimer=setInterval(()=>{recSecs++;$('vtime').textContent=fmtSec(recSecs)},1000);
+  }catch(e){
+    resetVoiceUI();
+    alert('اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح.');
+  }
 };
+$('vc').onclick=()=>{
+  if(rec&&rec.state==='recording'){
+    cancelRec=false;
+    rec.stop();
+  }
+};
+
 ['😊','😂','🥰','😘','🤗','😴','😢','😡','🤔','😎','🥺','😍','🖤','💜','❤️','🔥','✨','🌙','⭐','🎉','👍','🙏','🦝','🐦‍⬛'].forEach(e=>{
   const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('tx').value+=e;$('tx').focus()};$('emo').appendChild(b)});
 $('eb').onclick=()=>$('emo').classList.toggle('on2');
