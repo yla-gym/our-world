@@ -82,6 +82,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <body>
 <div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="memories.html" aria-label="ذكريات" style="font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
+<button id="goBottom" type="button" aria-label="آخر رسالة" style="display:none;position:fixed;left:14px;bottom:78px;z-index:24;width:42px;height:42px;border-radius:50%;background:#161c26;border:1px solid #334155;color:#e2e8f0;font-size:1.35rem;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45)">⌄</button>
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
 <div id="emo"></div>
@@ -145,6 +146,10 @@ document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
 const fmt=d=>new Date(d).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
 const near=()=>{const l=$('list');return l.scrollHeight-l.scrollTop-l.clientHeight<140};
 const down=()=>{const l=$('list');l.scrollTop=l.scrollHeight};
+const _gb=$('goBottom'),_gl=$('list');
+function _gbs(){_gb.style.display=(_gl.scrollHeight-_gl.scrollTop-_gl.clientHeight>180)?'flex':'none'}
+_gl.addEventListener('scroll',_gbs,{passive:true});
+_gb.onclick=()=>{_gl.scrollTo({top:_gl.scrollHeight,behavior:'smooth'});clearUnreadLocal()};
 
 function syncViewport(){
   const vv=window.visualViewport;
