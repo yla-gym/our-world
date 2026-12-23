@@ -274,9 +274,18 @@ function startReply(m){replyTo=m.id;$('rt').textContent='رد على: '+preview(
 $('rx').onclick=()=>{replyTo=null;$('rp').classList.remove('on2')};
 
 async function send(row){
-  const {data,error}=await sb.from('messages').insert(row).select().single();
-  if(error){alert('تعذر الإرسال. جرّب تاني.');return false}
+  const payload={sender:me,...row};
+  const {data,error}=await sb.from('messages').insert(payload).select().single();
+  if(error){alert('تعذر الإرسال: '+error.message);return false}
   put(data);return true;
+}
+async function upload(blob,kind,ext,type,folder=''){
+  const prefix=folder?`${me}/${folder}/`:`${me}/`;
+  const path=`${prefix}${Date.now()}.${ext}`;
+  const {error}=await sb.storage.from('chat-media').upload(path,blob,{contentType:type});
+  if(error){alert('تعذر رفع الملف: '+error.message);return false}
+  const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
+  return await send({kind,media_path:path,reply_to:r});
 }
 async function sendText(){
   const t=$('tx').value.trim();if(!t)return;
@@ -284,14 +293,6 @@ async function sendText(){
   const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
   await send({kind:'text',body:t,reply_to:r});
   askNotif();
-}
-async function upload(blob,kind,ext,type,folder=''){
-  const prefix=folder?`${me}/${folder}/`:`${me}/`;
-  const path=`${prefix}${Date.now()}.${ext}`;
-  const {error}=await sb.storage.from('chat-media').upload(path,blob,{contentType:type});
-  if(error){alert('تعذر رفع الملف (الحد الأقصى 25 ميجا).');return}
-  const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
-  await send({kind,media_path:path,reply_to:r});
 }
 $('sd').onclick=sendText;
 $('tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();sendText()}});
@@ -425,12 +426,29 @@ function renderStickers(){
     const del=document.createElement('button');del.type='button';del.className='stk-del';del.textContent='✕';
     del.onclick=ev=>{ev.stopPropagation();const next=loadStickers();next.splice(idx,1);saveStickers(next);renderStickers()};
     wrap.appendChild(del);
+
+    let sendingStk=false;
     wrap.onclick=async()=>{
-      const res=await fetch(item.dataUrl);
-      const blob=await res.blob();
-      const ext=item.kind==='video'?(item.type.includes('webm')?'webm':'mp4'):(item.type.includes('webp')?'webp':'png');
-      await upload(blob,item.kind,ext,item.type||'image/png','stickers');
+      if(sendingStk)return;
+      sendingStk=true;
+      wrap.style.opacity='.55';
       $('emo').classList.remove('on2');
+      try{
+        const res=await fetch(item.dataUrl);
+        const blob=await res.blob();
+        const kind=item.kind==='video'?'video':'image';
+        const ext=kind==='video'
+          ?(item.type&&item.type.includes('webm')?'webm':'mp4')
+          :(item.type&&item.type.includes('webp')?'webp':'png');
+        const mime=blob.type||item.type||(kind==='video'?'video/mp4':'image/png');
+        const ok=await upload(blob,kind,ext,mime,'stickers');
+        if(ok)askNotif();
+      }catch(err){
+        alert('حصلت مشكلة في إرسال الستيكر.');
+      }finally{
+        sendingStk=false;
+        wrap.style.opacity='';
+      }
     };
     box.appendChild(wrap);
   });
