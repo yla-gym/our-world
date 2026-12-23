@@ -34,6 +34,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .me{background:linear-gradient(135deg,#1d4ed8,#3b82f6);align-self:flex-start;border-bottom-right-radius:4px}
 .th{background:#161c26;border:1px solid #273142;align-self:flex-end;border-bottom-left-radius:4px}
 .m.big{background:none;font-size:3rem;padding:0;line-height:1.2}
+.m.stk{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.m.stk img,.m.stk video{width:140px;height:140px;max-height:140px;object-fit:contain;border-radius:14px}
 .m img,.m video{max-width:100%;border-radius:12px;display:block;max-height:320px}
 .m audio{max-width:230px;height:40px}
 .del{opacity:.55;font-style:italic}
@@ -60,17 +62,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #pick img{width:120px;height:120px;border-radius:50%;border:2px solid #334155;object-fit:cover}
 #rp{display:none;align-items:center;justify-content:space-between;padding:6px 14px;background:#111722;border-top:1px solid #1e293b;font-size:.85rem;color:var(--mute);flex:none}
 #rp.on2{display:flex}
-#emo{display:none;flex-wrap:wrap;gap:4px;padding:8px 12px;background:#111722;border-top:1px solid #1e293b;flex:none}
+#emo{display:none;flex-direction:column;gap:8px;padding:8px 12px;background:#111722;border-top:1px solid #1e293b;flex:none;max-height:240px}
 #emo.on2{display:flex}
-#emo button{font-size:1.6rem;padding:4px 6px}
-.cmp{display:flex;align-items:flex-end;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20}
-.cmp button{font-size:1.4rem;width:42px;height:42px;border-radius:50%;flex:none}
-#tx{flex:1;resize:none;max-height:110px;padding:10px 14px;border-radius:20px;border:1px solid #334155;background:rgba(22,28,38,.8);color:var(--moon);font:inherit;font-size:1rem;outline:0}
-#tx:focus{border-color:var(--glow)}
-#sd{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+.emo-tabs{display:flex;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:6px}
+.emo-tabs button{padding:5px 12px;border-radius:10px;font-size:.9rem;color:var(--mute);background:#161c26}
+.emo-tabs button.active{color:#fff;background:#1d4ed8}
+#emo-list{display:flex;flex-wrap:wrap;gap:4px;overflow-y:auto}
+#emo-list button{font-size:1.6rem;padding:4px 6px}
+#stk-list{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow-y:auto;padding-bottom:4px}
+#stk-list.on2{display:grid}
+.stk-create,.stk-item{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1px solid #273142;background:#161c26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.78rem;color:var(--moon)}
+.stk-create{border-style:dashed;border-color:#60a5fa;background:rgba(29,78,216,.18)}
+.stk-create b{font-size:1.3rem;line-height:1}
+.stk-item img,.stk-item video{width:100%;height:100%;object-fit:cover;display:block}
+.stk-del{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center}
+.cmp{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20}
+.cmp button{font-size:1.35rem;width:44px;height:44px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center}
+#at{background:#161c26;border:1px solid #334155}
+.inp-box{flex:1;display:flex;align-items:flex-end;gap:4px;padding:4px 8px 4px 12px;border-radius:24px;border:1px solid #334155;background:rgba(22,28,38,.92)}
+.inp-box:focus-within{border-color:var(--glow)}
+#tx{flex:1;resize:none;max-height:110px;padding:8px 4px;border:0;background:transparent;color:var(--moon);font:inherit;font-size:1rem;outline:0}
+.inp-box button{width:36px;height:36px;font-size:1.25rem;color:var(--mute)}
+#sd{display:none;background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+.cmp.has-text #sd{display:inline-flex}
+.cmp.has-text #mc{display:none}
+#mc{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
 .rec{background:#dc2626!important;animation:pl 1s infinite}
 #vc{display:none;background:#16a34a;color:#fff;font-size:1.2rem!important}
-.cmp.recording #at,.cmp.recording #eb,.cmp.recording #tx,.cmp.recording #sd{display:none}
+.cmp.recording .inp-box,.cmp.recording #at,.cmp.recording #sd{display:none}
 .cmp.recording #vc{display:inline-flex;align-items:center;justify-content:center}
 #vt{display:none;flex:1;align-items:center;gap:8px;padding:10px 14px;border-radius:20px;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.45);color:#fecaca;font-size:.95rem}
 .cmp.recording #vt{display:flex}
@@ -85,17 +104,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <button id="goBottom" type="button" aria-label="آخر رسالة" style="display:none;position:fixed;left:14px;bottom:78px;z-index:24;width:42px;height:42px;border-radius:50%;background:#161c26;border:1px solid #334155;color:#e2e8f0;font-size:1.35rem;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45)">⌄</button>
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
-<div id="emo"></div>
+<div id="emo">
+  <div class="emo-tabs">
+    <button type="button" id="tabEmo" class="active">إيموجي</button>
+    <button type="button" id="tabStk">ستيكرات</button>
+  </div>
+  <div id="emo-list"></div>
+  <div id="stk-list"></div>
+</div>
 <div class="cmp" id="cmp">
-  <button id="at" aria-label="إرفاق">📎</button>
-  <button id="eb" aria-label="إيموجي">😊</button>
-  <textarea id="tx" rows="1" placeholder="اكتب رسالة…"></textarea>
+  <button id="at" type="button" aria-label="إرفاق">+</button>
+  <div class="inp-box">
+    <textarea id="tx" rows="1" placeholder="اكتب رسالة…"></textarea>
+    <button id="eb" type="button" aria-label="ستيكر وإيموجي">◡</button>
+    <button id="cam" type="button" aria-label="كاميرا">📷</button>
+  </div>
   <div id="vt"><span>● جاري التسجيل</span><b id="vtime">00:00</b></div>
-  <button id="mc" aria-label="تسجيل صوتي">🎙️</button>
-  <button id="vc" aria-label="إرسال التسجيل">✓</button>
-  <button id="sd" aria-label="إرسال">➤</button>
+  <button id="mc" type="button" aria-label="تسجيل صوتي">🎙️</button>
+  <button id="vc" type="button" aria-label="إرسال التسجيل">✓</button>
+  <button id="sd" type="button" aria-label="إرسال">➤</button>
 </div>
 <input type="file" id="fl" accept="image/*,video/*" hidden>
+<input type="file" id="flCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="flStk" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
 <div id="pick">
   <h2>إنت مين؟</h2>
   <div class="row">
@@ -109,6 +140,7 @@ const sb=supabase.createClient('https://vipdiusdtyqgedzrbidu.supabase.co','sb_pu
 const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
 const UNREAD_KEY='ow_chat_unread';
+const STK_KEY='ow_custom_stickers_v1';
 
 function clearUnreadLocal(){
   try{localStorage.setItem(UNREAD_KEY,'0')}catch(e){}
@@ -151,6 +183,8 @@ function _gbs(){_gb.style.display=(_gl.scrollHeight-_gl.scrollTop-_gl.clientHeig
 _gl.addEventListener('scroll',_gbs,{passive:true});
 _gb.onclick=()=>{_gl.scrollTo({top:_gl.scrollHeight,behavior:'smooth'});clearUnreadLocal()};
 
+function syncSendBtn(){$('cmp').classList.toggle('has-text',!!$('tx').value.trim())}
+
 function syncViewport(){
   const vv=window.visualViewport;
   const h=vv?Math.round(vv.height):window.innerHeight;
@@ -171,16 +205,21 @@ async function signed(p){
   const {data}=await sb.storage.from('chat-media').createSignedUrl(p,3600);
   return urls[p]=data&&data.signedUrl;
 }
+function isStickerMsg(m){
+  return m&&(m.kind==='image'||m.kind==='video')&&typeof m.media_path==='string'&&m.media_path.includes('/stickers/');
+}
 function preview(m){
   if(!m)return'';
   if(m.deleted)return'رسالة محذوفة';
+  if(isStickerMsg(m))return'🏷️ ستيكر';
   return m.kind==='text'?(m.body||'').slice(0,60):({image:'📷 صورة',video:'🎬 فيديو',audio:'🎙️ رسالة صوتية'})[m.kind];
 }
 function build(m){
   const mine=m.sender===me;
   const d=document.createElement('div');
   const emojiOnly=m.kind==='text'&&!m.deleted&&/^\p{Extended_Pictographic}{1,3}$/u.test((m.body||'').trim());
-  d.className='m '+(mine?'me':'th')+(emojiOnly?' big':'');
+  const stk=isStickerMsg(m)&&!m.deleted;
+  d.className='m '+(mine?'me':'th')+(emojiOnly?' big':'')+(stk?' stk':'');
   if(m.reply_to&&!m.deleted){
     const q=document.createElement('div');q.className='q';q.textContent=preview(msgs.get(m.reply_to))||'رسالة';d.appendChild(q);
   }
@@ -191,7 +230,8 @@ function build(m){
   }else{
     const t=m.kind==='image'?'img':m.kind==='video'?'video':'audio';
     const e=document.createElement(t);
-    if(t!=='img'){e.controls=true;e.preload='metadata';e.playsInline=true}
+    if(t==='video'){e.autoplay=true;e.loop=true;e.muted=true;e.playsInline=true;e.preload='metadata'}
+    else if(t==='audio'){e.controls=true;e.preload='metadata';e.playsInline=true}
     signed(m.media_path).then(u=>{if(u){e.src=u; if(t==='img')e.onload=()=>{if(near())down()}}});
     e.addEventListener('click',ev=>ev.stopPropagation());
     d.appendChild(e);
@@ -209,6 +249,12 @@ function build(m){
     const a=document.createElement('div');a.className='act';
     const r=document.createElement('button');r.textContent='رد';r.onclick=ev=>{ev.stopPropagation();startReply(m);d.classList.remove('sel')};
     a.appendChild(r);
+    if(isStickerMsg(m)){
+      const fav=document.createElement('button');
+      fav.textContent='مفضلة';
+      fav.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');saveStickerFromMessage(m)};
+      a.appendChild(fav);
+    }
     if(mine){const x=document.createElement('button');x.textContent='حذف';x.onclick=async ev=>{ev.stopPropagation();d.classList.remove('sel');await sb.from('messages').update({deleted:true}).eq('id',m.id)};a.appendChild(x)}
     d.appendChild(a);
     d.addEventListener('click',()=>{const s=d.classList.contains('sel');document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(!s)d.classList.add('sel')});
@@ -234,13 +280,14 @@ async function send(row){
 }
 async function sendText(){
   const t=$('tx').value.trim();if(!t)return;
-  $('tx').value='';$('tx').style.height='auto';
+  $('tx').value='';$('tx').style.height='auto';syncSendBtn();
   const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
   await send({kind:'text',body:t,reply_to:r});
   askNotif();
 }
-async function upload(blob,kind,ext,type){
-  const path=`${me}/${Date.now()}.${ext}`;
+async function upload(blob,kind,ext,type,folder=''){
+  const prefix=folder?`${me}/${folder}/`:`${me}/`;
+  const path=`${prefix}${Date.now()}.${ext}`;
   const {error}=await sb.storage.from('chat-media').upload(path,blob,{contentType:type});
   if(error){alert('تعذر رفع الملف (الحد الأقصى 25 ميجا).');return}
   const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
@@ -250,14 +297,18 @@ $('sd').onclick=sendText;
 $('tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();sendText()}});
 $('tx').addEventListener('input',e=>{
   e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';
+  syncSendBtn();
   if(ch&&Date.now()-lastTy>2000){lastTy=Date.now();ch.send({type:'broadcast',event:'typing',payload:{}})}
 });
 $('at').onclick=()=>$('fl').click();
-$('fl').onchange=async e=>{
+const onPickFile=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const kind=f.type.startsWith('video')?'video':'image';
   await upload(f,kind,(f.name.split('.').pop()||'bin').toLowerCase(),f.type);
 };
+$('fl').onchange=onPickFile;
+$('cam').onclick=()=>$('flCam').click();
+$('flCam').onchange=onPickFile;
 
 function fmtSec(s){
   const m=String(Math.floor(s/60)).padStart(2,'0');
@@ -310,7 +361,107 @@ $('vc').onclick=()=>{
 };
 
 ['😊','😂','🥰','😘','🤗','😴','😢','😡','🤔','😎','🥺','😍','🖤','💜','❤️','🔥','✨','🌙','⭐','🎉','👍','🙏','🦝','🐦‍⬛'].forEach(e=>{
-  const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('tx').value+=e;$('tx').focus()};$('emo').appendChild(b)});
+  const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('tx').value+=e;syncSendBtn();$('tx').focus()};$('emo-list').appendChild(b)});
+
+function loadStickers(){
+  try{const raw=JSON.parse(localStorage.getItem(STK_KEY)||'[]');return Array.isArray(raw)?raw:[]}catch(e){return[]}
+}
+function saveStickers(arr){
+  try{localStorage.setItem(STK_KEY,JSON.stringify(arr.slice(0,24)))}catch(e){}
+}
+function getVideoDuration(file){
+  return new Promise((resolve,reject)=>{
+    const v=document.createElement('video');
+    v.preload='metadata';
+    const url=URL.createObjectURL(file);
+    v.onloadedmetadata=()=>{URL.revokeObjectURL(url);resolve(v.duration||0)};
+    v.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('video'))};
+    v.src=url;
+  });
+}
+async function saveStickerFromMessage(m){
+  if(!isStickerMsg(m)||!m.media_path)return;
+  const u=await signed(m.media_path);
+  if(!u){alert('تعذر تحميل الستيكر.');return}
+  try{
+    const res=await fetch(u);
+    const blob=await res.blob();
+    const kind=m.kind==='video'?'video':'image';
+    const type=blob.type||(kind==='video'?'video/mp4':'image/png');
+    const dataUrl=await new Promise((resolve,reject)=>{
+      const r=new FileReader();
+      r.onload=()=>resolve(r.result);
+      r.onerror=reject;
+      r.readAsDataURL(blob);
+    });
+    const list=loadStickers();
+    if(list.some(x=>x.srcPath===m.media_path)){alert('الستيكر موجود في المفضلة بالفعل.');return}
+    list.unshift({kind,type,dataUrl,srcPath:m.media_path});
+    saveStickers(list);
+    if($('stk-list').classList.contains('on2'))renderStickers();
+    alert('تمت إضافة الستيكر للمفضلة ⭐');
+  }catch(e){
+    alert('مقدرناش نحفظ الستيكر دلوقتي.');
+  }
+}
+function renderStickers(){
+  const box=$('stk-list');box.innerHTML='';
+  const cr=document.createElement('button');
+  cr.type='button';cr.className='stk-create';
+  cr.innerHTML='<b>+</b><span>Create sticker</span>';
+  cr.onclick=()=>$('flStk').click();
+  box.appendChild(cr);
+
+  const list=loadStickers();
+  list.forEach((item,idx)=>{
+    const wrap=document.createElement('div');wrap.className='stk-item';
+    if(item.kind==='video'){
+      const v=document.createElement('video');v.src=item.dataUrl;v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;
+      wrap.appendChild(v);
+    }else{
+      const img=document.createElement('img');img.src=item.dataUrl;img.alt='';
+      wrap.appendChild(img);
+    }
+    const del=document.createElement('button');del.type='button';del.className='stk-del';del.textContent='✕';
+    del.onclick=ev=>{ev.stopPropagation();const next=loadStickers();next.splice(idx,1);saveStickers(next);renderStickers()};
+    wrap.appendChild(del);
+    wrap.onclick=async()=>{
+      const res=await fetch(item.dataUrl);
+      const blob=await res.blob();
+      const ext=item.kind==='video'?(item.type.includes('webm')?'webm':'mp4'):(item.type.includes('webp')?'webp':'png');
+      await upload(blob,item.kind,ext,item.type||'image/png','stickers');
+      $('emo').classList.remove('on2');
+    };
+    box.appendChild(wrap);
+  });
+}
+$('flStk').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const isVid=f.type.startsWith('video/');
+  if(isVid){
+    try{
+      const dur=await getVideoDuration(f);
+      if(dur>3.3){alert('الفيديو لازم يكون 3 ثواني أو أقل.');return}
+    }catch(err){alert('تعذر قراءة الفيديو.');return}
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const list=loadStickers();
+    list.unshift({kind:isVid?'video':'image',type:f.type,dataUrl:reader.result});
+    saveStickers(list);
+    renderStickers();
+  };
+  reader.readAsDataURL(f);
+};
+$('tabEmo').onclick=()=>{
+  $('tabEmo').classList.add('active');$('tabStk').classList.remove('active');
+  $('emo-list').style.display='flex';$('stk-list').classList.remove('on2');
+};
+$('tabStk').onclick=()=>{
+  $('tabStk').classList.add('active');$('tabEmo').classList.remove('active');
+  $('emo-list').style.display='none';$('stk-list').classList.add('on2');
+  renderStickers();
+};
 $('eb').onclick=()=>$('emo').classList.toggle('on2');
 
 function status(){
