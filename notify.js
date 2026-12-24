@@ -10,6 +10,7 @@
 
   const sb = window.supabase.createClient(SB_URL, SB_KEY);
   const onChatPage = /(?:^|\/)chat\.html$/i.test(location.pathname || '');
+  const onCallPage = /(?:^|\/)call\.html$/i.test(location.pathname || '');
 
   function readUnread() {
     try {
@@ -72,13 +73,13 @@
     } catch (_) {}
   }
 
-  function showTopBanner(senderName, text) {
+  function showTopBanner(senderName, text, href = 'chat.html', iconText = '💬', persist = false) {
     const old = document.getElementById('ow-msg-banner');
     if (old) old.remove();
 
     const bar = document.createElement('a');
     bar.id = 'ow-msg-banner';
-    bar.href = 'chat.html';
+    bar.href = href;
     bar.style.cssText = [
       'position:fixed',
       'z-index:99999',
@@ -100,7 +101,7 @@
     ].join(';');
 
     const icon = document.createElement('span');
-    icon.textContent = '💬';
+    icon.textContent = iconText;
     icon.style.fontSize = '1.35rem';
 
     const box = document.createElement('div');
@@ -130,7 +131,9 @@
     document.body.appendChild(bar);
 
     clearTimeout(window.__owBannerTimer);
-    window.__owBannerTimer = setTimeout(() => bar.remove(), 6000);
+    if (!persist) {
+      window.__owBannerTimer = setTimeout(() => bar.remove(), 6000);
+    }
   }
 
   if (onChatPage) {
@@ -192,7 +195,28 @@
 
         writeUnread(readUnread() + 1);
         playSoftPing();
-        showTopBanner(names.get(m.sender) || 'حبيبي', previewText(m));
+        showTopBanner(names.get(m.sender) || 'حبيبي', previewText(m), 'chat.html', '💬', false);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'calls' }, (payload) => {
+        const call = payload.new;
+        if (!call || call.status !== 'ringing') return;
+
+        const isCaller = call.caller_id === me;
+        const isCallee = call.callee_id === me;
+        if (!isCaller && !isCallee) return;
+        if (onCallPage) return;
+
+        const callerName = names.get(call.caller_id) || (isCaller ? 'نبيل' : 'نورا');
+        const bannerText = isCaller ? `${callerName} يتصل بك` : `${callerName} تتصل بك`;
+
+        playSoftPing();
+        showTopBanner(
+          'مكالمة جارية',
+          bannerText,
+          `call.html?id=${encodeURIComponent(call.id)}`,
+          '📞',
+          true
+        );
       })
       .subscribe();
   })();
