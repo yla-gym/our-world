@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stk-create{border-style:dashed;border-color:#60a5fa;background:rgba(29,78,216,.18)}
 .stk-create b{font-size:1.3rem;line-height:1}
 .stk-item img,.stk-item video{width:100%;height:100%;object-fit:cover;display:block}
+.stk-badge{position:absolute;right:4px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.72);color:#e2e8f0;font-size:.65rem;pointer-events:none}
 .stk-del{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center}
 .cmp{display:flex;align-items:flex-end;gap:6px;width:100%;max-width:100%;min-width:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20;overflow:hidden}
 .cmp button{font-size:1.25rem;width:40px;height:40px;border-radius:50%;flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
@@ -149,6 +150,9 @@ const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
 const UNREAD_KEY='ow_chat_unread';
 const STK_KEY='ow_custom_stickers_v1';
+const STK_LIMIT=12;
+const STK_MAX_VID_BYTES=2.5*1024*1024;
+const MSG_INIT_LIMIT=100;
 
 function clearUnreadLocal(){
   try{localStorage.setItem(UNREAD_KEY,'0')}catch(e){}
@@ -248,10 +252,23 @@ function build(m){
   }else{
     const t=m.kind==='image'?'img':m.kind==='video'?'video':'audio';
     const e=document.createElement(t);
-    if(t==='video'){e.autoplay=true;e.loop=true;e.muted=true;e.playsInline=true;e.preload='metadata'}
-    else if(t==='audio'){e.controls=true;e.preload='metadata';e.playsInline=true}
-    signed(m.media_path).then(u=>{if(u){e.src=u; if(t==='img')e.onload=()=>{if(near())down()}}});
-    e.addEventListener('click',ev=>ev.stopPropagation());
+    if(t==='video'){
+      // إيقاف التشغيل التلقائي لتخفيف الرام والـ GPU؛ التشغيل يتم عند الضغط على الستيكر
+      e.loop=true;e.muted=true;e.playsInline=true;e.preload='metadata';
+      e.title='اضغط لتشغيل/إيقاف الفيديو';
+      e.addEventListener('click',ev=>{
+        ev.stopPropagation();
+        if(e.paused)e.play().catch(()=>{});else e.pause();
+      });
+    }else if(t==='audio'){
+      e.controls=true;e.preload='metadata';e.playsInline=true;
+      e.addEventListener('click',ev=>ev.stopPropagation());
+    }else{
+      e.addEventListener('click',ev=>ev.stopPropagation());
+    }
+    if(m.media_path){
+      signed(m.media_path).then(u=>{if(u){e.src=u; if(t==='img')e.onload=()=>{if(near())down()}}});
+    }
     d.appendChild(e);
   }
   const meta=document.createElement('div');meta.className='meta';
@@ -398,7 +415,7 @@ function loadStickers(){
 }
 function saveStickers(arr){
   try{
-    localStorage.setItem(STK_KEY,JSON.stringify(arr.slice(0,24)));
+    localStorage.setItem(STK_KEY,JSON.stringify(arr.slice(0,STK_LIMIT)));
     return true;
   }catch(e){
     alert('مساحة الستيكرات على الجهاز اتمليت، امسح كام ستيكر قديم وجرّب تاني.');
@@ -433,6 +450,10 @@ async function saveStickerFromMessage(m){
     const res=await fetch(u);
     const blob=await res.blob();
     const kind=m.kind==='video'?'video':'image';
+    if(kind==='video'&&blob.size>STK_MAX_VID_BYTES){
+      alert('ستيكر الفيديو كبير شوية ومش هينفع يتحفظ في المفضلة.');
+      return;
+    }
     const type=blob.type||(kind==='video'?'video/mp4':'image/png');
     const dataUrl=await new Promise((resolve,reject)=>{
       const r=new FileReader();
@@ -462,10 +483,13 @@ function renderStickers(){
   list.forEach((item,idx)=>{
     const wrap=document.createElement('div');wrap.className='stk-item';
     if(item.kind==='video'){
-      const v=document.createElement('video');v.src=item.dataUrl;v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;
+      const v=document.createElement('video');
+      v.src=item.dataUrl;v.muted=true;v.playsInline=true;v.preload='metadata';
       wrap.appendChild(v);
+      const badge=document.createElement('span');badge.className='stk-badge';badge.textContent='▶';
+      wrap.appendChild(badge);
     }else{
-      const img=document.createElement('img');img.src=item.dataUrl;img.alt='';
+      const img=document.createElement('img');img.src=item.dataUrl;img.alt='';img.loading='lazy';
       wrap.appendChild(img);
     }
     const del=document.createElement('button');del.type='button';del.className='stk-del';del.textContent='✕';
@@ -479,14 +503,20 @@ function renderStickers(){
       wrap.style.opacity='.55';
       $('emo').classList.remove('on2');
       try{
-        const {blob,mime}=dataUrlToBlob(item.dataUrl,item.type||(item.kind==='video'?'video/mp4':'image/png'));
+        const {blob,mime}=dataUrlToBlob(item.dataUrl,item.type||(item.kind==='video'?'video/mp4':'image/webp'));
         const kind=item.kind==='video'?'video':'image';
-        const ext=kind==='video'
-          ?(mime.includes('webm')?'webm':mime.includes('quicktime')?'mov':'mp4')
-          :(mime.includes('webp')?'webp':mime.includes('jpeg')||mime.includes('jpg')?'jpg':'png');
-        const ok=await upload(blob,kind,ext,mime,'stickers');
-        if(ok){
-          try{await askNotif()}catch(_){}
+        if(kind==='video'&&blob.size>STK_MAX_VID_BYTES){
+          alert('ستيكر الفيديو كبير شوية (الحد 2.5MB).');
+          return;
+        }
+        const safeMime=kind==='video'
+          ?(mime.includes('webm')?'video/webm':'video/mp4')
+          :(mime.includes('webp')?'image/webp':mime.includes('jpeg')||mime.includes('jpg')?'image/jpeg':'image/png');
+        const ext=safeMime.split('/')[1].replace('jpeg','jpg');
+        const ok=await upload(blob,kind,ext,safeMime,'stickers');
+        if(ok&&!localStorage.getItem('ow_push_ready')){
+          localStorage.setItem('ow_push_ready','1');
+          askNotif().catch(()=>{});
         }
       }catch(err){
         alert('تعذر إرسال الستيكر: '+(err&&err.message?err.message:'حاول تاني'));
@@ -502,6 +532,7 @@ $('flStk').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const isVid=f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(f.name||'');
   if(isVid){
+    if(f.size>STK_MAX_VID_BYTES){alert('الفيديو كبير شوية (الحد 2.5MB).');return}
     try{
       const dur=await getVideoDuration(f);
       if(dur>3.3){alert('الفيديو لازم يكون 3 ثواني أو أقل.');return}
@@ -576,11 +607,12 @@ async function init(){
   other=(ps||[]).find(p=>p.id!==me);
   if(!other){$('em').textContent='الطرف الآخر لسه ما سجّلش دخول.';$('nm').textContent='Our World';return}
   $('nm').textContent=other.display_name||'حبيبي';lastSeen=other.last_seen;status();
-  const {data:rows}=await sb.from('messages').select('*').order('created_at').limit(300);
-  (rows||[]).forEach(m=>msgs.set(m.id,m));
+  const {data:rows}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(MSG_INIT_LIMIT);
+  const ordered=(rows||[]).slice().reverse();
+  ordered.forEach(m=>msgs.set(m.id,m));
   $('list').innerHTML='';
-  if(!rows||!rows.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
-  (rows||[]).forEach(put);down();
+  if(!ordered.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
+  ordered.forEach(put);down();
   markRead();
   ch=sb.channel('ow-chat',{config:{presence:{key:me}}});
   ch.on('presence',{event:'sync'},async()=>{
