@@ -1,4 +1,4 @@
-const C = 'ow-v3', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'ow-v4', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(F)));
@@ -70,7 +70,7 @@ self.addEventListener('notificationclick', e => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
       for (const c of cs) {
         if ('focus' in c) {
-          if (c.navigate) c.navigate(url);
+          if (c.navigate) return c.navigate(url).then(() => c.focus());
           return c.focus();
         }
       }
