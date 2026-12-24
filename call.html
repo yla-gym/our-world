@@ -61,12 +61,31 @@ const q=new URLSearchParams(location.search);
 const role=q.get('role')==='callee'?'callee':'caller';
 const type=q.get('type')==='video'?'video':'audio';
 document.body.className=type==='video'?'vid':'aud';
-let me,other,ch,pc,local,facing='user',pend=[],remoteSet=false,started=false,ended=false,inviteT,noAnsT,tmT,wake,pushT;
+let me,myName,other,ch,pc,local,facing='user',pend=[],remoteSet=false,started=false,ended=false,inviteT,noAnsT,tmT,wake,pushT,lastPushAt=0;
 
 const setSt=t=>$('st').textContent=t;
 const send=(event,payload={})=>ch.send({type:'broadcast',event,payload});
-/* إشعار للموبايل لو الطرف التاني مقفول الموقع عنده */
-function pushCall(){try{sb.functions.invoke('call-push',{body:{type}}).catch(()=>{})}catch(e){}}
+
+/* إشعار للموبايل لو الطرف التاني مقفول الموقع أو في الخلفية */
+async function triggerCallPush(force=false){
+  if(role!=='caller'||ended)return;
+  const now=Date.now();
+  if(!force && now-lastPushAt<10000)return;
+  lastPushAt=now;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    const token=session?.access_token;
+    if(!token)return;
+    await sb.functions.invoke('notify-call',{
+      headers:{Authorization:`Bearer ${token}`},
+      body:{
+        callType:type,
+        callerName:myName||'نبيل',
+        targetUserId:other?.id||null
+      }
+    });
+  }catch(e){}
+}
 
 async function media(){
   try{
@@ -144,6 +163,8 @@ async function init(){
   if(!session){location.replace('index.html');return}
   me=session.user.id;
   const {data:ps}=await sb.from('profiles').select('id,display_name');
+  const selfProfile=(ps||[]).find(p=>p.id===me);
+  myName=selfProfile?.display_name||session.user.user_metadata?.display_name||session.user.user_metadata?.full_name||'نبيل';
   other=(ps||[]).find(p=>p.id!==me);
   if(!other){setSt('الطرف الآخر لسه ما سجّلش');return}
   $('nm').textContent=other.display_name||'حبيبي';
@@ -180,7 +201,8 @@ async function init(){
       setSt('جاري الاتصال…');
       const inv=()=>send('invite',{type});
       inv();inviteT=setInterval(inv,2500);
-      pushCall();pushT=setInterval(pushCall,12000);
+      triggerCallPush(true);
+      pushT=setInterval(()=>triggerCallPush(false),15000);
       noAnsT=setTimeout(()=>{try{send('cancel')}catch(e){}finish('ما ردش')},45000);
     }
   });
