@@ -31,14 +31,22 @@ serve(async (req) => {
       });
     }
 
-    const { callType = "audio", callerName = "نورا" } = await req.json().catch(() => ({}));
+    const { callType = "audio", callerName = "نورا", targetUserId = null } = await req
+      .json()
+      .catch(() => ({}));
     const senderId = authData.user.id;
 
-    const { data: subs, error: subErr } = await sbAdmin
+    let query = sbAdmin
       .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth, user_id")
-      .neq("user_id", senderId);
+      .select("id, endpoint, p256dh, auth, user_id");
 
+    if (targetUserId && targetUserId !== senderId) {
+      query = query.eq("user_id", targetUserId);
+    } else {
+      query = query.neq("user_id", senderId);
+    }
+
+    const { data: subs, error: subErr } = await query;
     if (subErr) throw subErr;
 
     const payload = JSON.stringify({
@@ -51,6 +59,9 @@ serve(async (req) => {
     });
 
     let sent = 0;
+    let failed = 0;
+    const errors: Array<{ id: unknown; statusCode?: number; message: string }> = [];
+
     for (const s of subs || []) {
       try {
         await webpush.sendNotification(
@@ -58,19 +69,42 @@ serve(async (req) => {
             endpoint: s.endpoint,
             keys: { p256dh: s.p256dh, auth: s.auth },
           },
-          payload
+          payload,
+          {
+            TTL: 60,
+            urgency: "high",
+            topic: "ow-call",
+          }
         );
         sent++;
       } catch (err: any) {
-        if (err?.statusCode === 404 || err?.statusCode === 410) {
+        failed++;
+        const statusCode = err?.statusCode;
+        if (errors.length < 5) {
+          errors.push({
+            id: s.id,
+            statusCode,
+            message: err?.body || err?.message || String(err),
+          });
+        }
+        if (statusCode === 404 || statusCode === 410) {
           await sbAdmin.from("push_subscriptions").delete().eq("id", s.id);
         }
       }
     }
 
-    return new Response(JSON.stringify({ ok: true, sent }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        targets: (subs || []).length,
+        sent,
+        failed,
+        errors,
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   } catch (err) {
     return new Response(JSON.stringify({ error: String(err) }), {
       status: 500,
