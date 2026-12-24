@@ -1,4 +1,4 @@
-const C = 'ow-v4', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'ow-v5', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(F)));
@@ -36,8 +36,12 @@ self.addEventListener('push', e => {
   }
 
   const isCall = d.type === 'call' || !!d.sticky;
+  const callId = d.callId || d.id || '';
+  const callType = d.callType === 'video' ? 'video' : 'audio';
   const title = d.title || (isCall ? 'مكالمة واردة 📞' : 'Our World');
-  const url = d.url || (isCall ? 'call.html?role=callee' : 'chat.html');
+  const url = d.url || (isCall
+    ? `call.html?role=callee&type=${callType}${callId ? `&id=${encodeURIComponent(callId)}` : ''}`
+    : 'chat.html');
 
   e.waitUntil(
     self.registration.showNotification(title, {
@@ -48,7 +52,7 @@ self.addEventListener('push', e => {
       renotify: true,
       requireInteraction: isCall,
       vibrate: isCall ? [400, 200, 400, 200, 400] : [200, 100, 200],
-      data: { url, type: d.type || 'message' },
+      data: { url, type: d.type || 'message', callId, callType },
       actions: isCall
         ? [
             { action: 'answer', title: 'رد' },
@@ -61,9 +65,10 @@ self.addEventListener('push', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const data = e.notification.data || {};
   if (e.action === 'dismiss') return;
 
-  const rawUrl = (e.notification.data && e.notification.data.url) || 'chat.html';
+  const rawUrl = data.url || 'chat.html';
   const url = new URL(rawUrl, self.registration.scope).href;
 
   e.waitUntil(
