@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd small{color:var(--mute);font-size:.8rem}
 .on{color:#86efac!important}
 #list{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.m{max-width:80%;padding:8px 11px;border-radius:16px;word-break:break-word;line-height:1.5}
+.m{position:relative;max-width:80%;padding:8px 11px;border-radius:16px;word-break:break-word;line-height:1.5}
 .me{background:linear-gradient(135deg,#1d4ed8,#3b82f6);align-self:flex-start;border-bottom-right-radius:4px}
 .th{background:#161c26;border:1px solid #273142;align-self:flex-end;border-bottom-left-radius:4px}
 .m.big{background:none;font-size:3rem;padding:0;line-height:1.2}
@@ -43,14 +43,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .meta{font-size:.7rem;opacity:.75;margin-top:3px;display:flex;gap:6px;justify-content:flex-end;direction:ltr}
 .rd{color:#7dd3fc}
 .ed-tag{opacity:.8;font-style:italic}
-.rx-bar{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
-.rx-bar button{background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:999px;padding:2px 8px;font-size:.95rem;line-height:1.4}
+.rx-bar{display:none;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(15,23,42,.96);border:1px solid #334155;box-shadow:0 10px 26px rgba(0,0,0,.55);position:absolute;bottom:calc(100% + 8px);z-index:30;white-space:nowrap}
+.me .rx-bar{left:0}
+.th .rx-bar{right:0}
+.sel .rx-bar{display:inline-flex}
+.rx-bar button{width:34px;height:34px;border-radius:50%;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease,background .12s ease}
+.rx-bar button:active{transform:scale(1.18);background:rgba(59,130,246,.22)}
+.rx-bar .rx-plus{background:#1e293b;color:#e2e8f0;font-size:1.2rem;border:1px solid #475569}
 .rx-pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .rx-pill{background:rgba(15,23,42,.72);border:1px solid #334155;border-radius:999px;padding:1px 7px;font-size:.74rem;color:#e2e8f0}
 .rx-pill.mine{border-color:#60a5fa;background:rgba(29,78,216,.45)}
 .act{display:none;gap:8px;margin-top:6px;flex-wrap:wrap}
 .sel .act{display:flex}
 .act button{background:rgba(0,0,0,.35);border-radius:10px;padding:4px 12px;font-size:.85rem}
+#rxPicker{display:none;position:fixed;inset:0;z-index:60;background:rgba(7,10,15,.72);align-items:flex-end;justify-content:center}
+#rxPicker.on2{display:flex}
+#rxPicker .box{width:100%;max-width:520px;background:#111722;border-top:1px solid #334155;border-radius:20px 20px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#rxPicker .top{display:flex;align-items:center;justify-content:space-between;font-size:.95rem;color:var(--moon)}
+#rxPicker .grid{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto}
+#rxPicker .grid button{font-size:1.6rem;width:44px;height:44px;border-radius:12px;background:#161c26;display:inline-flex;align-items:center;justify-content:center}
 #tp{display:none;position:relative;height:0;flex:none}
 #tp.on2{display:block}
 #tp .in{position:absolute;left:12px;bottom:8px;display:flex;align-items:center;gap:8px;background:#161c26;border:1px solid #273142;border-radius:30px;padding:4px 12px 4px 4px;z-index:2;box-shadow:0 2px 12px rgba(0,0,0,.45)}
@@ -124,6 +135,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div id="emo-list"></div>
   <div id="stk-list"></div>
 </div>
+<div id="rxPicker" role="dialog" aria-label="اختيار رياكت">
+  <div class="box">
+    <div class="top"><span>اختار رياكت</span><button type="button" id="rxClose" aria-label="إغلاق">✕</button></div>
+    <div class="grid" id="rxGrid"></div>
+  </div>
+</div>
 <div class="cmp" id="cmp">
   <button id="at" type="button" aria-label="إرفاق">+</button>
   <div class="inp-box">
@@ -153,7 +170,9 @@ const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
 const UNREAD_KEY='ow_chat_unread';
 const STK_KEY='ow_custom_stickers_v1';
-const RX_LIST=['❤️','😂','😮','😢','👍','🔥'];
+const RX_LIST=['👍','❤️','😂','😮','😢','🙏','🎉'];
+const RX_ALL=['👍','❤️','😂','😮','😢','🙏','🎉','🥰','😘','🤗','😴','😡','🤔','😎','🥺','😍','🖤','💜','🔥','✨','🌙','⭐','👏','💯','🦝','🐦‍⬛'];
+let rxTargetMsg=null;
 
 function clearUnreadLocal(){
   try{localStorage.setItem(UNREAD_KEY,'0')}catch(e){}
@@ -227,13 +246,29 @@ function preview(m){
   if(isStickerMsg(m))return'🏷️ ستيكر';
   return m.kind==='text'?(m.body||'').slice(0,60):({image:'📷 صورة',video:'🎬 فيديو',audio:'🎙️ رسالة صوتية'})[m.kind];
 }
+function openReactionPicker(m){
+  rxTargetMsg=m;
+  const grid=$('rxGrid');grid.innerHTML='';
+  RX_ALL.forEach(emo=>{
+    const b=document.createElement('button');b.type='button';b.textContent=emo;
+    b.onclick=async()=>{
+      const target=rxTargetMsg;
+      closeReactionPicker();
+      if(target)await toggleReaction(msgs.get(target.id)||target,emo);
+    };
+    grid.appendChild(b);
+  });
+  $('rxPicker').classList.add('on2');
+}
+function closeReactionPicker(){
+  rxTargetMsg=null;
+  $('rxPicker').classList.remove('on2');
+}
+$('rxClose').onclick=closeReactionPicker;
+$('rxPicker').addEventListener('click',e=>{if(e.target===$('rxPicker'))closeReactionPicker()});
+
 async function toggleReaction(m,emoji){
-  const cur=(m&&typeof m.reactions==='object'&&m.reactions)?{...m.reactions}:{};
-  const users=Array.isArray(cur[emoji])?[...cur[emoji]]:[];
-  const idx=users.indexOf(me);
-  if(idx>=0)users.splice(idx,1);else users.push(me);
-  if(users.length)cur[emoji]=users;else delete cur[emoji];
-  const {data,error}=await sb.from('messages').update({reactions:cur}).eq('id',m.id).select().single();
+  const {data,error}=await sb.rpc('toggle_message_reaction',{msg_id:m.id,emoji});
   if(error){alert('تعذر التفاعل: '+error.message);return}
   if(data)put(data);
 }
@@ -243,7 +278,7 @@ async function editMessage(m){
   if(next===null)return;
   const clean=next.trim();
   if(!clean||clean===m.body)return;
-  const {data,error}=await sb.from('messages').update({body:clean,edited_at:new Date().toISOString()}).eq('id',m.id).select().single();
+  const {data,error}=await sb.rpc('edit_own_message',{msg_id:m.id,new_body:clean});
   if(error){alert('تعذر التعديل: '+error.message);return}
   if(data)put(data);
 }
@@ -253,6 +288,18 @@ function build(m){
   const emojiOnly=m.kind==='text'&&!m.deleted&&/^\p{Extended_Pictographic}{1,3}$/u.test((m.body||'').trim());
   const stk=isStickerMsg(m)&&!m.deleted;
   d.className='m '+(mine?'me':'th')+(emojiOnly?' big':'')+(stk?' stk':'');
+  if(!m.deleted){
+    const rxBar=document.createElement('div');rxBar.className='rx-bar';
+    RX_LIST.forEach(emo=>{
+      const rb=document.createElement('button');rb.type='button';rb.textContent=emo;
+      rb.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');toggleReaction(msgs.get(m.id)||m,emo)};
+      rxBar.appendChild(rb);
+    });
+    const plus=document.createElement('button');plus.type='button';plus.className='rx-plus';plus.textContent='+';plus.setAttribute('aria-label','رياضكت أكتر');
+    plus.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');openReactionPicker(msgs.get(m.id)||m)};
+    rxBar.appendChild(plus);
+    d.appendChild(rxBar);
+  }
   if(m.reply_to&&!m.deleted){
     const q=document.createElement('div');q.className='q';q.textContent=preview(msgs.get(m.reply_to))||'رسالة';d.appendChild(q);
   }
@@ -295,13 +342,6 @@ function build(m){
   d.appendChild(meta);
   if(!m.deleted){
     const a=document.createElement('div');a.className='act';
-    const rxBar=document.createElement('div');rxBar.className='rx-bar';
-    RX_LIST.forEach(emo=>{
-      const rb=document.createElement('button');rb.type='button';rb.textContent=emo;
-      rb.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');toggleReaction(msgs.get(m.id)||m,emo)};
-      rxBar.appendChild(rb);
-    });
-    a.appendChild(rxBar);
     const r=document.createElement('button');r.textContent='رد';r.onclick=ev=>{ev.stopPropagation();startReply(m);d.classList.remove('sel')};
     a.appendChild(r);
     if(isStickerMsg(m)){
