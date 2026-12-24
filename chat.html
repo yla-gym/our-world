@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .q{border-right:3px solid var(--rose);padding:3px 8px;margin-bottom:5px;font-size:.8rem;opacity:.85;background:rgba(0,0,0,.25);border-radius:6px}
 .meta{font-size:.7rem;opacity:.75;margin-top:3px;display:flex;gap:6px;justify-content:flex-end;direction:ltr}
 .rd{color:#7dd3fc}
+.ed-tag{opacity:.8;font-style:italic}
 .act{display:none;gap:8px;margin-top:6px;flex-wrap:wrap}
 .sel .act{display:flex}
 .act button{background:rgba(0,0,0,.35);border-radius:10px;padding:4px 12px;font-size:.85rem}
@@ -220,6 +221,16 @@ function preview(m){
   if(isStickerMsg(m))return'🏷️ ستيكر';
   return m.kind==='text'?(m.body||'').slice(0,60):({image:'📷 صورة',video:'🎬 فيديو',audio:'🎙️ رسالة صوتية'})[m.kind];
 }
+async function editMessage(m){
+  if(!m||m.sender!==me||m.kind!=='text'||m.deleted)return;
+  const next=prompt('عدّل الرسالة:',m.body||'');
+  if(next===null)return;
+  const clean=next.trim();
+  if(!clean||clean===m.body)return;
+  const {data,error}=await sb.rpc('edit_own_message',{msg_id:m.id,new_body:clean});
+  if(error){alert('تعذر التعديل: '+error.message);return}
+  if(data)put(data);
+}
 function build(m){
   const mine=m.sender===me;
   const d=document.createElement('div');
@@ -243,6 +254,7 @@ function build(m){
     d.appendChild(e);
   }
   const meta=document.createElement('div');meta.className='meta';
+  if(!m.deleted&&m.edited_at){const ed=document.createElement('span');ed.className='ed-tag';ed.textContent='معدّلة';meta.appendChild(ed)}
   if(mine&&!m.deleted){
     const k=document.createElement('span');
     k.textContent=m.delivered_at||m.read_at?'✓✓':'✓';
@@ -260,6 +272,12 @@ function build(m){
       fav.textContent='مفضلة';
       fav.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');saveStickerFromMessage(m)};
       a.appendChild(fav);
+    }
+    if(mine&&m.kind==='text'){
+      const edBtn=document.createElement('button');
+      edBtn.textContent='تعديل';
+      edBtn.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');editMessage(msgs.get(m.id)||m)};
+      a.appendChild(edBtn);
     }
     if(mine){const x=document.createElement('button');x.textContent='حذف';x.onclick=async ev=>{ev.stopPropagation();d.classList.remove('sel');await sb.from('messages').update({deleted:true}).eq('id',m.id)};a.appendChild(x)}
     d.appendChild(a);
