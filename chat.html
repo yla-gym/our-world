@@ -22,7 +22,7 @@ html,body{height:100%;overflow:hidden}
 body{background:radial-gradient(70% 30% at 50% 0,rgba(59,130,246,.18),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);
  display:flex;flex-direction:column;height:var(--app-h,100dvh);padding-top:env(safe-area-inset-top);will-change:transform}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.hd{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #1e293b;background:rgba(7,10,15,.92);flex:none;position:relative;z-index:20}
+.hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1e293b;background:rgba(7,10,15,.92);flex:none;position:relative;z-index:20}
 .bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
 .hd b{font-family:var(--head);font-size:1.2rem;display:block}
 .cl{font-size:1.5rem;text-decoration:none;padding:6px 8px}
@@ -108,7 +108,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="memories.html" aria-label="ذكريات" style="font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
+<div class="hd">
+  <a class="bk" href="index.html" aria-label="رجوع">›</a>
+  <div><b id="nm">...</b><small id="st"></small></div>
+  <div style="margin-inline-start:auto;display:flex;gap:4px;align-items:center">
+    <button id="clearAllBtn" type="button" style="display:none;font-family:var(--head);font-size:.82rem;color:#fca5a5;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.25);border-radius:14px;padding:6px 10px;align-self:center">حذف الشات كله</button>
+    <a class="cl" href="memories.html" aria-label="ذكريات" style="font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a>
+    <a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a>
+    <a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a>
+  </div>
+</div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
 <button id="goBottom" type="button" aria-label="آخر رسالة" style="display:none;position:fixed;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:24;width:42px;height:42px;border-radius:50%;background:#161c26;border:1px solid #334155;color:#e2e8f0;font-size:1.35rem;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45)">⌄</button>
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
@@ -153,6 +162,7 @@ const STK_KEY='ow_custom_stickers_v1';
 const STK_LIMIT=12;
 const STK_MAX_VID_BYTES=2.5*1024*1024;
 const MSG_INIT_LIMIT=100;
+const OWNER_EMAIL='nabil1shlala@gmail.com';
 
 function clearUnreadLocal(){
   try{localStorage.setItem(UNREAD_KEY,'0')}catch(e){}
@@ -253,7 +263,6 @@ function build(m){
     const t=m.kind==='image'?'img':m.kind==='video'?'video':'audio';
     const e=document.createElement(t);
     if(t==='video'){
-      // إيقاف التشغيل التلقائي لتخفيف الرام والـ GPU؛ التشغيل يتم عند الضغط على الستيكر
       e.loop=true;e.muted=true;e.playsInline=true;e.preload='metadata';
       e.title='اضغط لتشغيل/إيقاف الفيديو';
       e.addEventListener('click',ev=>{
@@ -311,6 +320,13 @@ function put(m){
   if(old)old.replaceWith(n);else{const em=$('em');if(em)em.remove();$('list').appendChild(n)}
   els.set(m.id,n);
   if(stick)down();
+}
+function removeMsgById(id){
+  msgs.delete(id);
+  const el=els.get(id);
+  if(el)el.remove();
+  els.delete(id);
+  if(!msgs.size)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
 }
 function startReply(m){replyTo=m.id;$('rt').textContent='رد على: '+preview(m);$('rp').classList.add('on2');$('tx').focus()}
 $('rx').onclick=()=>{replyTo=null;$('rp').classList.remove('on2')};
@@ -591,7 +607,7 @@ async function askNotif(){
     await navigator.serviceWorker.ready;
     let s=await reg.pushManager.getSubscription();
     if(s&&localStorage.getItem('ow_pk')!==VAPID){await s.unsubscribe();s=null}
-if(!s){s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});localStorage.setItem('ow_pk',VAPID)}
+    if(!s){s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});localStorage.setItem('ow_pk',VAPID)}
     const j=s.toJSON();
     await sb.from('push_subscriptions').upsert({user_id:me,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
   }catch(e){}
@@ -602,6 +618,22 @@ async function init(){
   if(!session){location.replace('index.html');return}
   me=session.user.id;
   listenInvites(me);
+
+  const myEmail=(session.user.email||'').toLowerCase();
+  if(myEmail===OWNER_EMAIL.toLowerCase()){
+    const btn=$('clearAllBtn');
+    btn.style.display='inline-flex';
+    btn.onclick=async()=>{
+      if(!confirm('متأكد عايز تحذف الشات كله عندك وعند نورا؟'))return;
+      if(!confirm('تأكيد أخير: هيتصفر الشات نهائياً ومش هيرجع.'))return;
+      const {error}=await sb.rpc('clear_chat_for_both');
+      if(error){alert('تعذر حذف الشات: '+error.message);return}
+      msgs.clear();
+      els.clear();
+      $('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
+    };
+  }
+
   if(!myChar)$('pick').classList.add('on2');
   const {data:ps}=await sb.from('profiles').select('*');
   other=(ps||[]).find(p=>p.id!==me);
@@ -622,6 +654,17 @@ async function init(){
   })
   .on('broadcast',{event:'typing'},()=>{typingUntil=Date.now()+3000;status();setTimeout(status,3100)})
   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async p=>{
+    if(p.eventType==='DELETE'){
+      if(p.old&&p.old.id)removeMsgById(p.old.id);
+      else{
+        const {data:fresh}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(MSG_INIT_LIMIT);
+        msgs.clear();els.clear();$('list').innerHTML='';
+        const ord=(fresh||[]).slice().reverse();
+        if(!ord.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
+        ord.forEach(m=>{msgs.set(m.id,m);put(m)});
+      }
+      return;
+    }
     const m=p.new;if(!m||!m.id)return;
     put({...(msgs.get(m.id)||{}),...m});
     if(p.eventType==='INSERT'&&m.sender===other.id){
