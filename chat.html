@@ -80,17 +80,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cmp{display:flex;align-items:flex-end;gap:6px;width:100%;max-width:100%;min-width:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20;overflow:hidden}
 .cmp button{font-size:1.25rem;width:40px;height:40px;border-radius:50%;flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
 #at{background:#161c26;border:1px solid #334155}
-.inp-box{flex:1 1 auto;min-width:0;max-width:100%;display:flex;align-items:flex-end;gap:2px;padding:4px 6px 4px 10px;border-radius:24px;border:1px solid #334155;background:rgba(22,28,38,.92);overflow:hidden}
+.inp-box{flex:1 1 auto;min-width:0;max-width:100%;display:flex;align-items:flex-end;gap:2px;padding:4px 6px 4px 12px;border-radius:24px;border:1px solid #334155;background:rgba(22,28,38,.92);overflow:hidden}
 .inp-box:focus-within{border-color:var(--glow)}
 #tx{flex:1 1 auto;min-width:0;width:100%;resize:none;max-height:110px;padding:8px 4px;border:0;background:transparent;color:var(--moon);font:inherit;font-size:1rem;outline:0}
-.inp-box button{width:32px;height:32px;font-size:1.15rem;color:var(--mute);flex:0 0 auto;flex-shrink:0}
+.inp-box button{width:32px;height:32px;font-size:1.2rem;color:var(--mute);flex:0 0 auto;flex-shrink:0}
+#cam{background:#161c26;border:1px solid #334155;color:var(--moon)}
 #sd{display:none;background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
 .cmp.has-text #sd{display:inline-flex}
 .cmp.has-text #mc{display:none}
 #mc{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
 .rec{background:#dc2626!important;animation:pl 1s infinite}
 #vc{display:none;background:#16a34a;color:#fff;font-size:1.2rem!important}
-.cmp.recording .inp-box,.cmp.recording #at,.cmp.recording #sd{display:none}
+.cmp.recording .inp-box,.cmp.recording #at,.cmp.recording #cam,.cmp.recording #sd{display:none}
 .cmp.recording #vc{display:inline-flex;align-items:center;justify-content:center}
 #vt{display:none;flex:1 1 auto;min-width:0;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.45);color:#fecaca;font-size:.95rem}
 .cmp.recording #vt{display:flex}
@@ -124,8 +125,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="inp-box">
     <textarea id="tx" rows="1" placeholder="اكتب رسالة…"></textarea>
     <button id="eb" type="button" aria-label="ستيكر وإيموجي">◡</button>
-    <button id="cam" type="button" aria-label="كاميرا">📷</button>
   </div>
+  <button id="cam" type="button" aria-label="كاميرا">📷</button>
   <div id="vt"><span>● جاري التسجيل</span><b id="vtime">00:00</b></div>
   <button id="mc" type="button" aria-label="تسجيل صوتي">🎙️</button>
   <button id="vc" type="button" aria-label="إرسال التسجيل">✓</button>
