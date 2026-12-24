@@ -76,13 +76,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stk-create b{font-size:1.3rem;line-height:1}
 .stk-item img,.stk-item video{width:100%;height:100%;object-fit:cover;display:block}
 .stk-del{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center}
-.cmp{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20}
-.cmp button{font-size:1.35rem;width:44px;height:44px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.cmp{display:flex;align-items:flex-end;gap:6px;width:100%;max-width:100%;min-width:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20;overflow:hidden}
+.cmp button{font-size:1.25rem;width:40px;height:40px;border-radius:50%;flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
 #at{background:#161c26;border:1px solid #334155}
-.inp-box{flex:1;display:flex;align-items:flex-end;gap:4px;padding:4px 8px 4px 12px;border-radius:24px;border:1px solid #334155;background:rgba(22,28,38,.92)}
+.inp-box{flex:1 1 auto;min-width:0;max-width:100%;display:flex;align-items:flex-end;gap:2px;padding:4px 6px 4px 10px;border-radius:24px;border:1px solid #334155;background:rgba(22,28,38,.92);overflow:hidden}
 .inp-box:focus-within{border-color:var(--glow)}
-#tx{flex:1;resize:none;max-height:110px;padding:8px 4px;border:0;background:transparent;color:var(--moon);font:inherit;font-size:1rem;outline:0}
-.inp-box button{width:36px;height:36px;font-size:1.25rem;color:var(--mute)}
+#tx{flex:1 1 auto;min-width:0;width:100%;resize:none;max-height:110px;padding:8px 4px;border:0;background:transparent;color:var(--moon);font:inherit;font-size:1rem;outline:0}
+.inp-box button{width:32px;height:32px;font-size:1.15rem;color:var(--mute);flex:0 0 auto;flex-shrink:0}
 #sd{display:none;background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
 .cmp.has-text #sd{display:inline-flex}
 .cmp.has-text #mc{display:none}
@@ -91,9 +91,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #vc{display:none;background:#16a34a;color:#fff;font-size:1.2rem!important}
 .cmp.recording .inp-box,.cmp.recording #at,.cmp.recording #sd{display:none}
 .cmp.recording #vc{display:inline-flex;align-items:center;justify-content:center}
-#vt{display:none;flex:1;align-items:center;gap:8px;padding:10px 14px;border-radius:20px;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.45);color:#fecaca;font-size:.95rem}
+#vt{display:none;flex:1 1 auto;min-width:0;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.45);color:#fecaca;font-size:.95rem}
 .cmp.recording #vt{display:flex}
 @keyframes pl{50%{opacity:.5}}
+@media (max-width:380px){
+  .cmp{gap:4px;padding-inline:6px}
+  .cmp button{width:36px;height:36px;font-size:1.1rem}
+  .inp-box{padding:3px 4px 3px 8px}
+  .inp-box button{width:28px;height:28px;font-size:1.05rem}
+}
 .empty{margin:auto;color:var(--mute);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -101,7 +107,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <body>
 <div class="hd"><a class="bk" href="index.html" aria-label="رجوع">›</a><div><b id="nm">...</b><small id="st"></small></div><div style="margin-inline-start:auto;display:flex;gap:4px"><a class="cl" href="memories.html" aria-label="ذكريات" style="font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a><a class="cl" href="call.html?role=caller&type=audio" aria-label="مكالمة صوتية">📞</a><a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a></div></div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
-<button id="goBottom" type="button" aria-label="آخر رسالة" style="display:none;position:fixed;left:14px;bottom:78px;z-index:24;width:42px;height:42px;border-radius:50%;background:#161c26;border:1px solid #334155;color:#e2e8f0;font-size:1.35rem;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45)">⌄</button>
+<button id="goBottom" type="button" aria-label="آخر رسالة" style="display:none;position:fixed;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:24;width:42px;height:42px;border-radius:50%;background:#161c26;border:1px solid #334155;color:#e2e8f0;font-size:1.35rem;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45)">⌄</button>
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
 <div id="rp"><span id="rt"></span><button id="rx" aria-label="إلغاء الرد">✕</button></div>
 <div id="emo">
