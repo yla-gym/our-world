@@ -272,18 +272,11 @@ async function loadCurrentPin(){
 async function togglePinMessage(m){
   if(!m||m.deleted)return;
   const nextPinned=!m.is_pinned;
-  const now=nextPinned?new Date().toISOString():null;
-  const {data,error}=await sb.from('messages')
-    .update({is_pinned:nextPinned,pinned_at:now})
-    .eq('id',m.id)
-    .select()
-    .single();
-  if(error){
-    alert('تعذر تحديث التثبيت: '+error.message);
-    return;
-  }
+  const {data,error}=await sb.rpc('set_message_pin',{p_msg_id:m.id,p_pinned:nextPinned});
+  if(error){alert('تعذر تحديث التثبيت: '+error.message);return}
+  if(!data)return;
   put(data);
-  const nextPin=nextPinned?data:null;
+  const nextPin=data.is_pinned?data:null;
   renderPinBar(nextPin);
   ch?.send({type:'broadcast',event:'pin_sync',payload:{msg:nextPin}});
 }
