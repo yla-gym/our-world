@@ -87,11 +87,22 @@ button.sec{background:#1e293b;border:1px solid #334155;color:var(--txt)}
   margin-bottom:12px;
 }
 .review-top h2{font-family:var(--head);font-size:1.25rem;color:#fbbf24}
+.auto-note{
+  font-size:.86rem;color:#cbd5e1;background:#0b111c;border:1px solid var(--line);
+  border-radius:12px;padding:8px 12px;margin-bottom:12px;
+}
 .table-wrap{overflow-x:auto;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;font-size:.95rem}
 th,td{border:1px solid var(--line);padding:9px 10px;text-align:center}
 th{background:#0b111c;color:#cbd5e1}
 td.empty{color:var(--mute)}
+.pts-badge{
+  display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;
+  font-size:.78rem;font-weight:700;
+}
+.pts-10{background:rgba(22,163,74,.2);color:#86efac}
+.pts-5{background:rgba(234,179,8,.2);color:#fde047}
+.pts-0{background:rgba(220,38,38,.2);color:#fca5a5}
 .pts-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .pts-box{
   background:#0b111c;border:1px solid var(--line);border-radius:14px;
@@ -193,6 +204,10 @@ td.empty{color:var(--mute)}
       <div class="pill" id="reviewLetter">—</div>
     </div>
 
+    <div class="auto-note">
+      حساب تلقائي: <b>10</b> إجابة مختلفة • <b>5</b> إجابة متكررة • <b>0</b> فاضية (يمكنك تعديل النقاط يدويًا).
+    </div>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -208,20 +223,12 @@ td.empty{color:var(--mute)}
 
     <div class="pts-row">
       <div class="pts-box">
-        <span>نقاط نبيل</span>
-        <select id="ptsNabil">
-          <option value="10">10</option>
-          <option value="5">5</option>
-          <option value="0">0</option>
-        </select>
+        <span>نقاط نبيل (الجولة)</span>
+        <select id="ptsNabil"></select>
       </div>
       <div class="pts-box">
-        <span>نقاط نورا</span>
-        <select id="ptsNora">
-          <option value="10">10</option>
-          <option value="5">5</option>
-          <option value="0">0</option>
-        </select>
+        <span>نقاط نورا (الجولة)</span>
+        <select id="ptsNora"></select>
       </div>
     </div>
 
@@ -263,6 +270,27 @@ let scoreNora = 0;
 let roundStopped = false;
 
 const $ = id => document.getElementById(id);
+
+function fillSelectOptions(sel, defaultValue){
+  const maxPts = CATS.length * 10;
+  const opts = [];
+  for(let v = maxPts; v >= 0; v -= 5){
+    opts.push(`<option value="${v}">${v}</option>`);
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = String(defaultValue);
+}
+
+function normalizeWord(str){
+  return (str || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[ًٌٍَُِّْـ]/g, '')
+    .replace(/[أإآا]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ');
+}
 
 function shuffle(arr){
   const a = arr.slice();
@@ -366,23 +394,60 @@ function nextLetter(){
   renderChips();
 }
 
+function scoreRoundAuto(){
+  const nNorms = CATS.map(c => normalizeWord($('n' + c.key).value));
+  const oNorms = CATS.map(c => normalizeWord($('o' + c.key).value));
+  let totalN = 0, totalO = 0;
+
+  const rows = CATS.map((c, i) => {
+    const nRaw = $('n' + c.key).value.trim();
+    const oRaw = $('o' + c.key).value.trim();
+    const nNorm = nNorms[i];
+    const oNorm = oNorms[i];
+
+    let nPts = 0, oPts = 0;
+    if(nNorm){
+      const sameRow = nNorm === oNorm;
+      const inOther = oNorms.includes(nNorm);
+      nPts = (sameRow || inOther) ? 5 : 10;
+    }
+    if(oNorm){
+      const sameRow = oNorm === nNorm;
+      const inOther = nNorms.includes(oNorm);
+      oPts = (sameRow || inOther) ? 5 : 10;
+    }
+
+    totalN += nPts;
+    totalO += oPts;
+
+    return `
+      <tr>
+        <td><b>${c.label}</b></td>
+        <td class="${nRaw ? '' : 'empty'}">
+          ${nRaw || '—'}
+          <span class="pts-badge pts-${nPts}">+${nPts}</span>
+        </td>
+        <td class="${oRaw ? '' : 'empty'}">
+          ${oRaw || '—'}
+          <span class="pts-badge pts-${oPts}">+${oPts}</span>
+        </td>
+      </tr>
+    `;
+  });
+
+  return { totalN, totalO, html: rows.join('') };
+}
+
 function openReview(){
   roundStopped = true;
   setInputsDisabled(true);
   $('btnStopBus').disabled = true;
 
+  const res = scoreRoundAuto();
   $('reviewLetter').textContent = `حرف: ${currentLetter}`;
-  $('reviewBody').innerHTML = CATS.map(c => {
-    const nVal = $('n' + c.key).value.trim();
-    const oVal = $('o' + c.key).value.trim();
-    return `
-      <tr>
-        <td><b>${c.label}</b></td>
-        <td class="${nVal ? '' : 'empty'}">${nVal || '—'}</td>
-        <td class="${oVal ? '' : 'empty'}">${oVal || '—'}</td>
-      </tr>
-    `;
-  }).join('');
+  $('reviewBody').innerHTML = res.html;
+  fillSelectOptions($('ptsNabil'), res.totalN);
+  fillSelectOptions($('ptsNora'), res.totalO);
 
   $('reviewBox').classList.add('show');
   $('reviewBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -434,8 +499,8 @@ function resetGame(){
   roundStopped = false;
   $('scoreNabil').textContent = '0';
   $('scoreNora').textContent = '0';
-  $('ptsNabil').value = '10';
-  $('ptsNora').value = '10';
+  fillSelectOptions($('ptsNabil'), 0);
+  fillSelectOptions($('ptsNora'), 0);
   clearInputs();
   setInputsDisabled(false);
   $('btnStopBus').disabled = false;
@@ -460,8 +525,6 @@ $('btnNextRound').addEventListener('click', () => {
   $('scoreNabil').textContent = scoreNabil;
   $('scoreNora').textContent = scoreNora;
 
-  $('ptsNabil').value = '10';
-  $('ptsNora').value = '10';
   clearInputs();
   closeReviewToEdit();
   nextLetter();
