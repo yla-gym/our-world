@@ -29,6 +29,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #ow-bgm-toggle{display:none!important}
 .hd small{color:var(--mute);font-size:.8rem}
 .on{color:#86efac!important}
+.pin-bar{display:none;align-items:center;gap:10px;padding:8px 14px;background:rgba(17,23,34,.96);border-bottom:1px solid #1e293b;cursor:pointer;flex:none;position:relative;z-index:19}
+.pin-bar.on2{display:flex}
+.pin-bar::before{content:'';width:3px;align-self:stretch;border-radius:999px;background:var(--glow);flex:none}
+.pin-meta{flex:1;min-width:0}
+.pin-lbl{font-size:.74rem;color:var(--rose);font-weight:500}
+.pin-txt{font-size:.88rem;color:var(--moon);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin-unpin{font-size:.78rem;color:var(--mute);padding:4px 8px;border-radius:8px;border:1px solid #334155;flex:none}
+.m.pin-flash{outline:2px solid var(--glow);box-shadow:0 0 0 6px rgba(59,130,246,.22);transition:box-shadow .35s ease}
 #list{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .m{position:relative;max-width:80%;padding:8px 11px;border-radius:16px;word-break:break-word;line-height:1.5}
 .me{background:linear-gradient(135deg,#1d4ed8,#3b82f6);align-self:flex-start;border-bottom-right-radius:4px}
@@ -118,6 +126,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <a class="cl" href="call.html?role=caller&type=video" aria-label="مكالمة فيديو">🎥</a>
   </div>
 </div>
+<div class="pin-bar" id="pinBar" role="button" tabindex="0" aria-label="الانتقال إلى الرسالة المثبتة">
+  <span aria-hidden="true">📌</span>
+  <div class="pin-meta">
+    <div class="pin-lbl">رسالة مثبتة</div>
+    <div class="pin-txt" id="pinText"></div>
+  </div>
+  <button type="button" class="pin-unpin" id="unpinBtn">إلغاء</button>
+</div>
 <div id="list"><div class="empty" id="em">جاري التحميل…</div></div>
 <button id="goBottom" type="button" aria-label="آخر رسالة" style="display:none;position:fixed;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:24;width:42px;height:42px;border-radius:50%;background:#161c26;border:1px solid #334155;color:#e2e8f0;font-size:1.35rem;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45)">⌄</button>
 <div id="tp"><div class="in"><img id="tpi" alt=""><span class="dots"><i></i><i></i><i></i></span></div></div>
@@ -159,6 +175,7 @@ const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
 const UNREAD_KEY='ow_chat_unread';
 const STK_KEY='ow_custom_stickers_v1';
+const PIN_KEY='ow_pinned_msg_v1';
 const STK_LIMIT=12;
 const STK_MAX_VID_BYTES=2.5*1024*1024;
 const MSG_INIT_LIMIT=100;
@@ -186,7 +203,7 @@ function listenInvites(myId){
   }).subscribe();
 }
 let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,recStream,chunks=[],lastTy=0;
-let cancelRec=false,recTimer=null,recSecs=0;
+let cancelRec=false,recTimer=null,recSecs=0,pinnedMsg=null;
 const IMG={crow:'crow.png',raccoon:'raccoon.png'};
 let myChar=null;
 try{myChar=localStorage.getItem('ow_char')}catch(e){}
@@ -236,6 +253,57 @@ function preview(m){
   if(isStickerMsg(m))return'🏷️ ستيكر';
   return m.kind==='text'?(m.body||'').slice(0,60):({image:'📷 صورة',video:'🎬 فيديو',audio:'🎙️ رسالة صوتية'})[m.kind];
 }
+function saveLocalPin(m){
+  try{
+    if(m)localStorage.setItem(PIN_KEY,JSON.stringify(m));
+    else localStorage.removeItem(PIN_KEY);
+  }catch(e){}
+}
+function loadLocalPin(){
+  try{
+    const raw=localStorage.getItem(PIN_KEY);
+    return raw?JSON.parse(raw):null;
+  }catch(e){return null}
+}
+function renderPinBar(m){
+  pinnedMsg=m||null;
+  saveLocalPin(pinnedMsg);
+  const bar=$('pinBar');
+  if(!pinnedMsg||pinnedMsg.deleted){bar.classList.remove('on2');$('pinText').textContent='';return}
+  $('pinText').textContent=preview(pinnedMsg)||'رسالة';
+  bar.classList.add('on2');
+}
+async function togglePinMessage(m){
+  if(!m||m.deleted)return;
+  const nextPinned=!m.is_pinned;
+  const now=nextPinned?new Date().toISOString():null;
+  const {data,error}=await sb.from('messages').update({is_pinned:nextPinned,pinned_at:now}).eq('id',m.id).select().single();
+  if(error){
+    const fallback={...m,is_pinned:nextPinned,pinned_at:now};
+    msgs.set(m.id,fallback);
+    put(fallback);
+    renderPinBar(nextPinned?fallback:null);
+    return;
+  }
+  put(data);
+  renderPinBar(nextPinned?data:null);
+}
+$('pinBar').addEventListener('click',e=>{
+  if(e.target.closest('#unpinBtn'))return;
+  if(!pinnedMsg)return;
+  const target=els.get(pinnedMsg.id);
+  if(!target)return;
+  target.scrollIntoView({behavior:'smooth',block:'center'});
+  target.classList.remove('pin-flash');
+  void target.offsetWidth;
+  target.classList.add('pin-flash');
+  setTimeout(()=>target.classList.remove('pin-flash'),1600);
+});
+$('unpinBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(pinnedMsg)togglePinMessage(msgs.get(pinnedMsg.id)||pinnedMsg);
+});
+
 async function editMessage(m){
   if(!m||m.sender!==me||m.kind!=='text'||m.deleted)return;
   const next=prompt('عدّل الرسالة:',m.body||'');
@@ -281,6 +349,7 @@ function build(m){
     d.appendChild(e);
   }
   const meta=document.createElement('div');meta.className='meta';
+  if(!m.deleted&&m.is_pinned){const pn=document.createElement('span');pn.textContent='📌';meta.appendChild(pn)}
   if(!m.deleted&&m.edited_at){const ed=document.createElement('span');ed.className='ed-tag';ed.textContent='معدّلة';meta.appendChild(ed)}
   if(mine&&!m.deleted){
     const k=document.createElement('span');
@@ -294,6 +363,9 @@ function build(m){
     const a=document.createElement('div');a.className='act';
     const r=document.createElement('button');r.textContent='رد';r.onclick=ev=>{ev.stopPropagation();startReply(m);d.classList.remove('sel')};
     a.appendChild(r);
+    const pinBtn=document.createElement('button');pinBtn.textContent=m.is_pinned?'إلغاء التثبيت':'تثبيت';
+    pinBtn.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');togglePinMessage(msgs.get(m.id)||m)};
+    a.appendChild(pinBtn);
     if(isStickerMsg(m)){
       const fav=document.createElement('button');
       fav.textContent='مفضلة';
@@ -306,7 +378,7 @@ function build(m){
       edBtn.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');editMessage(msgs.get(m.id)||m)};
       a.appendChild(edBtn);
     }
-    if(mine){const x=document.createElement('button');x.textContent='حذف';x.onclick=async ev=>{ev.stopPropagation();d.classList.remove('sel');await sb.from('messages').update({deleted:true}).eq('id',m.id)};a.appendChild(x)}
+    if(mine){const x=document.createElement('button');x.textContent='حذف';x.onclick=async ev=>{ev.stopPropagation();d.classList.remove('sel');await sb.from('messages').update({deleted:true,is_pinned:false,pinned_at:null}).eq('id',m.id)};a.appendChild(x)}
     d.appendChild(a);
     d.addEventListener('click',()=>{const s=d.classList.contains('sel');document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(!s)d.classList.add('sel')});
   }
@@ -319,6 +391,11 @@ function put(m){
   const n=build(m);
   if(old)old.replaceWith(n);else{const em=$('em');if(em)em.remove();$('list').appendChild(n)}
   els.set(m.id,n);
+  if(m.is_pinned&&!m.deleted){
+    if(!pinnedMsg||!m.pinned_at||!pinnedMsg.pinned_at||m.pinned_at>=pinnedMsg.pinned_at)renderPinBar(m);
+  }else if(pinnedMsg&&pinnedMsg.id===m.id){
+    renderPinBar(null);
+  }
   if(stick)down();
 }
 function removeMsgById(id){
@@ -326,6 +403,7 @@ function removeMsgById(id){
   const el=els.get(id);
   if(el)el.remove();
   els.delete(id);
+  if(pinnedMsg&&pinnedMsg.id===id)renderPinBar(null);
   if(!msgs.size)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
 }
 function startReply(m){replyTo=m.id;$('rt').textContent='رد على: '+preview(m);$('rp').classList.add('on2');$('tx').focus()}
@@ -630,6 +708,7 @@ async function init(){
       if(error){alert('تعذر حذف الشات: '+error.message);return}
       msgs.clear();
       els.clear();
+      renderPinBar(null);
       $('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
     };
   }
@@ -645,6 +724,8 @@ async function init(){
   $('list').innerHTML='';
   if(!ordered.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
   ordered.forEach(put);down();
+  const dbPinned=ordered.filter(m=>m.is_pinned&&!m.deleted).sort((a,b)=>(b.pinned_at||'').localeCompare(a.pinned_at||''))[0];
+  renderPinBar(dbPinned||loadLocalPin());
   markRead();
   ch=sb.channel('ow-chat',{config:{presence:{key:me}}});
   ch.on('presence',{event:'sync'},async()=>{
