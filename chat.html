@@ -175,7 +175,6 @@ const $=id=>document.getElementById(id);
 const msgs=new Map(), els=new Map(), urls={};
 const UNREAD_KEY='ow_chat_unread';
 const STK_KEY='ow_custom_stickers_v1';
-const PIN_KEY='ow_pinned_msg_v1';
 const STK_LIMIT=12;
 const STK_MAX_VID_BYTES=2.5*1024*1024;
 const MSG_INIT_LIMIT=100;
@@ -253,40 +252,40 @@ function preview(m){
   if(isStickerMsg(m))return'🏷️ ستيكر';
   return m.kind==='text'?(m.body||'').slice(0,60):({image:'📷 صورة',video:'🎬 فيديو',audio:'🎙️ رسالة صوتية'})[m.kind];
 }
-function saveLocalPin(m){
-  try{
-    if(m)localStorage.setItem(PIN_KEY,JSON.stringify(m));
-    else localStorage.removeItem(PIN_KEY);
-  }catch(e){}
-}
-function loadLocalPin(){
-  try{
-    const raw=localStorage.getItem(PIN_KEY);
-    return raw?JSON.parse(raw):null;
-  }catch(e){return null}
-}
 function renderPinBar(m){
   pinnedMsg=m||null;
-  saveLocalPin(pinnedMsg);
   const bar=$('pinBar');
   if(!pinnedMsg||pinnedMsg.deleted){bar.classList.remove('on2');$('pinText').textContent='';return}
   $('pinText').textContent=preview(pinnedMsg)||'رسالة';
   bar.classList.add('on2');
 }
+async function loadCurrentPin(){
+  const {data,error}=await sb.from('messages')
+    .select('*')
+    .eq('is_pinned',true)
+    .eq('deleted',false)
+    .order('pinned_at',{ascending:false})
+    .limit(1)
+    .maybeSingle();
+  if(!error)renderPinBar(data||null);
+}
 async function togglePinMessage(m){
   if(!m||m.deleted)return;
   const nextPinned=!m.is_pinned;
   const now=nextPinned?new Date().toISOString():null;
-  const {data,error}=await sb.from('messages').update({is_pinned:nextPinned,pinned_at:now}).eq('id',m.id).select().single();
+  const {data,error}=await sb.from('messages')
+    .update({is_pinned:nextPinned,pinned_at:now})
+    .eq('id',m.id)
+    .select()
+    .single();
   if(error){
-    const fallback={...m,is_pinned:nextPinned,pinned_at:now};
-    msgs.set(m.id,fallback);
-    put(fallback);
-    renderPinBar(nextPinned?fallback:null);
+    alert('تعذر تحديث التثبيت: '+error.message);
     return;
   }
   put(data);
-  renderPinBar(nextPinned?data:null);
+  const nextPin=nextPinned?data:null;
+  renderPinBar(nextPin);
+  ch?.send({type:'broadcast',event:'pin_sync',payload:{msg:nextPin}});
 }
 $('pinBar').addEventListener('click',e=>{
   if(e.target.closest('#unpinBtn'))return;
@@ -378,7 +377,7 @@ function build(m){
       edBtn.onclick=ev=>{ev.stopPropagation();d.classList.remove('sel');editMessage(msgs.get(m.id)||m)};
       a.appendChild(edBtn);
     }
-    if(mine){const x=document.createElement('button');x.textContent='حذف';x.onclick=async ev=>{ev.stopPropagation();d.classList.remove('sel');await sb.from('messages').update({deleted:true,is_pinned:false,pinned_at:null}).eq('id',m.id)};a.appendChild(x)}
+    if(mine){const x=document.createElement('button');x.textContent='حذف';x.onclick=async ev=>{ev.stopPropagation();d.classList.remove('sel');const {error}=await sb.from('messages').update({deleted:true,is_pinned:false,pinned_at:null}).eq('id',m.id);if(!error&&pinnedMsg&&pinnedMsg.id===m.id){renderPinBar(null);ch?.send({type:'broadcast',event:'pin_sync',payload:{msg:null}})}};a.appendChild(x)}
     d.appendChild(a);
     d.addEventListener('click',()=>{const s=d.classList.contains('sel');document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(!s)d.classList.add('sel')});
   }
@@ -391,11 +390,6 @@ function put(m){
   const n=build(m);
   if(old)old.replaceWith(n);else{const em=$('em');if(em)em.remove();$('list').appendChild(n)}
   els.set(m.id,n);
-  if(m.is_pinned&&!m.deleted){
-    if(!pinnedMsg||!m.pinned_at||!pinnedMsg.pinned_at||m.pinned_at>=pinnedMsg.pinned_at)renderPinBar(m);
-  }else if(pinnedMsg&&pinnedMsg.id===m.id){
-    renderPinBar(null);
-  }
   if(stick)down();
 }
 function removeMsgById(id){
@@ -709,6 +703,7 @@ async function init(){
       msgs.clear();
       els.clear();
       renderPinBar(null);
+      ch?.send({type:'broadcast',event:'pin_sync',payload:{msg:null}});
       $('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
     };
   }
@@ -724,8 +719,7 @@ async function init(){
   $('list').innerHTML='';
   if(!ordered.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
   ordered.forEach(put);down();
-  const dbPinned=ordered.filter(m=>m.is_pinned&&!m.deleted).sort((a,b)=>(b.pinned_at||'').localeCompare(a.pinned_at||''))[0];
-  renderPinBar(dbPinned||loadLocalPin());
+  await loadCurrentPin();
   markRead();
   ch=sb.channel('ow-chat',{config:{presence:{key:me}}});
   ch.on('presence',{event:'sync'},async()=>{
@@ -734,6 +728,11 @@ async function init(){
     status();
   })
   .on('broadcast',{event:'typing'},()=>{typingUntil=Date.now()+3000;status();setTimeout(status,3100)})
+  .on('broadcast',{event:'pin_sync'},({payload})=>{
+    const m=payload&&payload.msg?payload.msg:null;
+    if(m&&m.id)put({...(msgs.get(m.id)||{}),...m});
+    renderPinBar(m);
+  })
   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async p=>{
     if(p.eventType==='DELETE'){
       if(p.old&&p.old.id)removeMsgById(p.old.id);
@@ -743,11 +742,13 @@ async function init(){
         const ord=(fresh||[]).slice().reverse();
         if(!ord.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
         ord.forEach(m=>{msgs.set(m.id,m);put(m)});
+        await loadCurrentPin();
       }
       return;
     }
     const m=p.new;if(!m||!m.id)return;
     put({...(msgs.get(m.id)||{}),...m});
+    if(p.eventType==='UPDATE'&&(m.is_pinned||(pinnedMsg&&pinnedMsg.id===m.id)))await loadCurrentPin();
     if(p.eventType==='INSERT'&&m.sender===other.id){
       typingUntil=0;status();
       if(document.hidden){
@@ -760,7 +761,7 @@ async function init(){
   .subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track({at:Date.now()})});
   ping();setInterval(ping,30000);askNotif();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';syncViewport();markRead();ping()}else ping()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';syncViewport();markRead();ping();loadCurrentPin()}else ping()});
 init();
 </script>
 <script src="ring.js"></script>
