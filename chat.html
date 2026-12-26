@@ -207,7 +207,7 @@ function listenInvites(myId){
   }).subscribe();
 }
 let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,recStream,chunks=[],lastTy=0;
-let cancelRec=false,recTimer=null,recSecs=0,pinnedMsg=null,sendingText=false,_vvRaf=0;
+let cancelRec=false,recTimer=null,recSecs=0,pinnedMsg=null,sendingText=false,_vvRaf=0,blockVoiceUntil=0;
 const IMG={crow:'crow.png',raccoon:'raccoon.png'};
 let myChar=null;
 try{myChar=localStorage.getItem('ow_char')}catch(e){}
@@ -497,8 +497,10 @@ async function sendText(){
   if(sendingText)return;
   const t=$('tx').value.trim();if(!t)return;
   sendingText=true;
+  blockVoiceUntil=Date.now()+450;
   try{
     $('tx').value='';$('tx').style.height='auto';syncSendBtn();
+    blockVoiceUntil=Date.now()+450;
     const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
     $('tx').focus({preventScroll:true});
     keepBottom();
@@ -507,6 +509,7 @@ async function sendText(){
     keepBottom();
     askNotif();
   }finally{
+    blockVoiceUntil=Date.now()+450;
     sendingText=false;
   }
 }
@@ -522,7 +525,16 @@ async function upload(blob,kind,ext,type,folder=''){
   const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
   return await send({kind,media_path:path,reply_to:r});
 }
-$('sd').addEventListener('pointerdown',e=>{e.preventDefault();sendText()});
+$('sd').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  blockVoiceUntil=Date.now()+450;
+  sendText();
+});
+$('sd').addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+});
 $('tx').addEventListener('focus',()=>{
   syncViewport();
   setTimeout(syncViewport,120);
@@ -558,6 +570,7 @@ function resetVoiceUI(){
   chunks=[];rec=null;
 }
 $('mc').onclick=async()=>{
+  if(Date.now()<blockVoiceUntil||sendingText)return;
   const b=$('mc');
   if(rec&&rec.state==='recording'){
     cancelRec=true;
