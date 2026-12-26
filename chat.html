@@ -57,10 +57,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .act{display:none;gap:8px;margin-top:6px;flex-wrap:wrap}
 .sel .act{display:flex}
 .act button{background:rgba(0,0,0,.35);border-radius:10px;padding:4px 12px;font-size:.85rem}
-#tp{display:none;position:relative;height:0;flex:none}
-#tp.on2{display:block}
-#tp .in{position:absolute;left:12px;bottom:8px;display:flex;align-items:center;gap:8px;background:#161c26;border:1px solid #273142;border-radius:30px;padding:4px 12px 4px 4px;z-index:2;box-shadow:0 2px 12px rgba(0,0,0,.45)}
-#tp img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
+#tp{display:none;flex:none;padding:0 12px 6px;position:relative;z-index:18}
+#tp.on2{display:flex;justify-content:flex-start}
+#tp .in{display:inline-flex;align-items:center;gap:6px;background:#161c26;border:1px solid #273142;border-radius:20px;padding:3px 10px 3px 3px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#tp img{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}
 .dots{display:flex;gap:4px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:bn 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}
