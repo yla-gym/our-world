@@ -20,7 +20,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{background:radial-gradient(70% 30% at 50% 0,rgba(59,130,246,.18),transparent 70%),var(--night);color:var(--moon);font-family:var(--body);
- display:flex;flex-direction:column;height:var(--app-h,100dvh);padding-top:env(safe-area-inset-top);will-change:transform}
+ display:flex;flex-direction:column;height:var(--app-h,100dvh);padding-top:env(safe-area-inset-top)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1e293b;background:rgba(7,10,15,.92);flex:none;position:relative;z-index:20}
 .bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
@@ -90,6 +90,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stk-badge{position:absolute;right:4px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.72);color:#e2e8f0;font-size:.65rem;pointer-events:none}
 .stk-del{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center}
 .cmp{display:flex;align-items:flex-end;gap:6px;width:100%;max-width:100%;min-width:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:rgba(7,10,15,.95);flex:none;position:relative;z-index:20;overflow:hidden}
+body.kbd-open .cmp{padding-bottom:6px}
+body.kbd-open #goBottom{bottom:64px}
 .cmp button{font-size:1.25rem;width:40px;height:40px;border-radius:50%;flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
 #at{background:#161c26;border:1px solid #334155}
 .inp-box{flex:1 1 auto;min-width:0;max-width:100%;display:flex;align-items:flex-end;gap:2px;padding:4px 6px 4px 12px;border-radius:24px;border:1px solid #334155;background:rgba(22,28,38,.92);overflow:hidden}
@@ -156,7 +158,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <button id="sd" type="button" aria-label="إرسال">➤</button>
   <button id="cam" type="button" aria-label="كاميرا">📷</button>
   <div class="inp-box">
-    <textarea id="tx" rows="1" placeholder="اكتب رسالة…"></textarea>
+    <textarea id="tx" rows="1" placeholder="اكتب رسالة…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
     <button id="eb" type="button" aria-label="ستيكر وإيموجي">◡</button>
   </div>
   <button id="at" type="button" aria-label="إرفاق">+</button>
@@ -205,7 +207,7 @@ function listenInvites(myId){
   }).subscribe();
 }
 let me,other,ch,replyTo=null,online=false,typingUntil=0,lastSeen=null,rec,recStream,chunks=[],lastTy=0;
-let cancelRec=false,recTimer=null,recSecs=0,pinnedMsg=null;
+let cancelRec=false,recTimer=null,recSecs=0,pinnedMsg=null,sendingText=false;
 const IMG={crow:'crow.png',raccoon:'raccoon.png'};
 let myChar=null;
 try{myChar=localStorage.getItem('ow_char')}catch(e){}
@@ -217,8 +219,14 @@ document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
 });
 
 const fmt=d=>new Date(d).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
-const near=()=>{const l=$('list');return l.scrollHeight-l.scrollTop-l.clientHeight<140};
-const down=()=>{const l=$('list');l.scrollTop=l.scrollHeight};
+const near=()=>{const l=$('list');return l.scrollHeight-l.scrollTop-l.clientHeight<160};
+const down=()=>{const l=$('list');l.scrollTop=l.scrollHeight;_gbs()};
+function keepBottom(){
+  requestAnimationFrame(()=>{
+    down();
+    setTimeout(down,60);
+  });
+}
 const _gb=$('goBottom'),_gl=$('list');
 function _gbs(){_gb.style.display=(_gl.scrollHeight-_gl.scrollTop-_gl.clientHeight>180)?'flex':'none'}
 _gl.addEventListener('scroll',_gbs,{passive:true});
@@ -229,10 +237,11 @@ function syncSendBtn(){$('cmp').classList.toggle('has-text',!!$('tx').value.trim
 function syncViewport(){
   const vv=window.visualViewport;
   const h=vv?Math.round(vv.height):window.innerHeight;
-  const top=vv?Math.max(0,Math.round(vv.offsetTop)):0;
+  const kbdOpen=!!(vv&&(window.innerHeight-vv.height>120));
   document.documentElement.style.setProperty('--app-h',h+'px');
-  document.body.style.transform=top?`translateY(${top}px)`:'';
-  if(near())down();
+  document.body.classList.toggle('kbd-open',kbdOpen);
+  document.body.style.transform='';
+  if(near()||kbdOpen)keepBottom();
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize',syncViewport);
@@ -407,7 +416,7 @@ function build(m){
       e.addEventListener('click',ev=>ev.stopPropagation());
     }
     if(m.media_path){
-      signed(m.media_path).then(u=>{if(u){e.src=u; if(t==='img')e.onload=()=>{if(near())down()}}});
+      signed(m.media_path).then(u=>{if(u){e.src=u; if(t==='img')e.onload=()=>{if(near())keepBottom()}}});
     }
     d.appendChild(e);
   }
@@ -455,7 +464,7 @@ function put(m){
   const n=build(m);
   if(old)old.replaceWith(n);else{const em=$('em');if(em)em.remove();$('list').appendChild(n)}
   els.set(m.id,n);
-  if(stick)down();
+  if(stick)keepBottom();
 }
 function removeMsgById(id){
   msgs.delete(id);
@@ -465,7 +474,7 @@ function removeMsgById(id){
   if(pinnedMsg&&pinnedMsg.id===id)renderPinBar(null);
   if(!msgs.size)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
 }
-function startReply(m){replyTo=m.id;$('rt').textContent='رد على: '+preview(m);$('rp').classList.add('on2');$('tx').focus()}
+function startReply(m){replyTo=m.id;$('rt').textContent='رد على: '+preview(m);$('rp').classList.add('on2');$('tx').focus({preventScroll:true})}
 $('rx').onclick=()=>{replyTo=null;$('rp').classList.remove('on2')};
 
 async function send(row){
@@ -475,11 +484,21 @@ async function send(row){
   put(data);return true;
 }
 async function sendText(){
+  if(sendingText)return;
   const t=$('tx').value.trim();if(!t)return;
-  $('tx').value='';$('tx').style.height='auto';syncSendBtn();
-  const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
-  await send({kind:'text',body:t,reply_to:r});
-  askNotif();
+  sendingText=true;
+  try{
+    $('tx').value='';$('tx').style.height='auto';syncSendBtn();
+    const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
+    $('tx').focus({preventScroll:true});
+    keepBottom();
+    await send({kind:'text',body:t,reply_to:r});
+    $('tx').focus({preventScroll:true});
+    keepBottom();
+    askNotif();
+  }finally{
+    sendingText=false;
+  }
 }
 async function upload(blob,kind,ext,type,folder=''){
   const prefix=folder?`${me}/${folder}/`:`${me}/`;
@@ -493,7 +512,7 @@ async function upload(blob,kind,ext,type,folder=''){
   const r=replyTo;replyTo=null;$('rp').classList.remove('on2');
   return await send({kind,media_path:path,reply_to:r});
 }
-$('sd').onclick=sendText;
+$('sd').addEventListener('pointerdown',e=>{e.preventDefault();sendText()});
 $('tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();sendText()}});
 $('tx').addEventListener('input',e=>{
   e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';
@@ -561,7 +580,7 @@ $('vc').onclick=()=>{
 };
 
 ['😊','😂','🥰','😘','🤗','😴','😢','😡','🤔','😎','🥺','😍','🖤','💜','❤️','🔥','✨','🌙','⭐','🎉','👍','🙏','🦝','🐦‍⬛'].forEach(e=>{
-  const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('tx').value+=e;syncSendBtn();$('tx').focus()};$('emo-list').appendChild(b)});
+  const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('tx').value+=e;syncSendBtn();$('tx').focus({preventScroll:true})};$('emo-list').appendChild(b)});
 
 function loadStickers(){
   try{const raw=JSON.parse(localStorage.getItem(STK_KEY)||'[]');return Array.isArray(raw)?raw:[]}catch(e){return[]}
@@ -723,7 +742,7 @@ function status(){
     if($('tpi').getAttribute('src')!==src)$('tpi').src=src;
     const was=near();
     tp.classList.add('on2');
-    if(was)down();
+    if(was)keepBottom();
   }else tp.classList.remove('on2');
 }
 async function markRead(){
@@ -783,7 +802,7 @@ async function init(){
   ordered.forEach(m=>msgs.set(m.id,m));
   $('list').innerHTML='';
   if(!ordered.length)$('list').innerHTML='<div class="empty" id="em">ابدأ أول رسالة 🖤</div>';
-  ordered.forEach(put);down();
+  ordered.forEach(put);keepBottom();
   await loadCurrentPin();
   markRead();
   ch=sb.channel('ow-chat',{config:{presence:{key:me}}});
