@@ -178,10 +178,10 @@ button.nav{border-style:solid;font:inherit;cursor:pointer}
   </section>
 
   <section class="bday-strip" aria-label="Birthday countdowns">
-    <div class="bday-cell" id="bday-nora">
-      <span class="bday-name">Nora</span>
-      <span class="bday-val" id="bday-nora-val">--</span>
-      <span class="bday-sub">19 Jun</span>
+    <div class="bday-cell" id="bday-sandy">
+      <span class="bday-name">Sandy</span>
+      <span class="bday-val" id="bday-sandy-val">--</span>
+      <span class="bday-sub">1 Jan</span>
     </div>
     <div class="bday-divider" aria-hidden="true"></div>
     <div class="bday-cell" id="bday-nabil">
@@ -223,7 +223,7 @@ const $=id=>document.getElementById(id);
 let start=null,timer=null;
 
 const BIRTHDAYS = {
-  nora:  { month: 6,  day: 19 },
+  sandy: { month: 1,  day: 1 },
   nabil: { month: 10, day: 4 }
 };
 
@@ -238,14 +238,14 @@ function getDaysUntilBirthday(month, day) {
 }
 
 function updateBirthdays() {
-  const noraDays  = getDaysUntilBirthday(BIRTHDAYS.nora.month, BIRTHDAYS.nora.day);
+  const sandyDays = getDaysUntilBirthday(BIRTHDAYS.sandy.month, BIRTHDAYS.sandy.day);
   const nabilDays = getDaysUntilBirthday(BIRTHDAYS.nabil.month, BIRTHDAYS.nabil.day);
 
-  $('bday-nora-val').textContent  = noraDays  === 0 ? 'Today 🎉' : `${noraDays}d left`;
+  $('bday-sandy-val').textContent = sandyDays === 0 ? 'Today 🎉' : `${sandyDays}d left`;
   $('bday-nabil-val').textContent = nabilDays === 0 ? 'Today 🎉' : `${nabilDays}d left`;
 
-  $('bday-nora').classList.toggle('soon',  noraDays  <= nabilDays);
-  $('bday-nabil').classList.toggle('soon', nabilDays <  noraDays);
+  $('bday-sandy').classList.toggle('soon', sandyDays <= nabilDays);
+  $('bday-nabil').classList.toggle('soon', nabilDays <  sandyDays);
 }
 
 function show(id){['login','home'].forEach(x=>$(x).classList.toggle('on',x===id))}
@@ -254,8 +254,11 @@ async function enter(session){
   show('home');
   updateBirthdays();
   const {data:ps}=await sb.from('profiles').select('*');
-  (ps||[]).forEach(p=>{ if(p.character==='crow' && $('n1')) $('n1').textContent=p.display_name||'الغراب';
-                        if(p.character==='raccoon' && $('n2')) $('n2').textContent=p.display_name||'نورا'; });
+  (ps||[]).forEach(p=>{
+    const cleanName=(p.display_name||'').replace('نورا','ساندي');
+    if(p.character==='crow' && $('n1')) $('n1').textContent=cleanName||'الغراب';
+    if(p.character==='raccoon' && $('n2')) $('n2').textContent=cleanName||'ساندي';
+  });
   const me=(ps||[]).find(p=>p.id===session.user.id);
   $('adm').classList.toggle('on',me&&me.role==='admin');
   const {data:st}=await sb.from('settings').select('love_start').eq('id',1).single();
