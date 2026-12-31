@@ -24,12 +24,10 @@ body{background:radial-gradient(70% 30% at 50% 0,rgba(59,130,246,.18),transparen
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1e293b;background:rgba(7,10,15,.92);flex:none;position:relative;z-index:20}
 .bk{font-size:2rem;line-height:1;color:var(--moon);text-decoration:none;padding:0 6px}
-.hd b{font-family:var(--head);font-size:1.2rem;display:block}
+.hd b{font-family:var(--head);font-size:1.2rem;display:block;white-space:nowrap}
 .cl{font-size:1.5rem;text-decoration:none;padding:6px 8px}
 #ow-bgm-toggle{display:none!important}
-.hd small{color:var(--mute);font-size:.8rem;display:block}
-.hd .bday{color:var(--rose);font-size:.74rem;margin-top:1px;display:none}
-.hd .bday.on2{display:block}
+.hd small{color:var(--mute);font-size:.8rem;display:block;white-space:nowrap}
 .on{color:#86efac!important}
 #bdayFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35;display:none}
 #bdayFx.on2{display:block}
@@ -139,7 +137,7 @@ body.kbd-open #goBottom{bottom:64px}
 </div>
 <div class="hd">
   <a class="bk" href="index.html" aria-label="رجوع">›</a>
-  <div><b id="nm">...</b><small id="st"></small><span class="bday" id="bday"></span></div>
+  <div><b id="nm">...</b><small id="st"></small></div>
   <div style="margin-inline-start:auto;display:flex;gap:4px;align-items:center">
     <button id="clearAllBtn" type="button" style="display:none;white-space:nowrap;font-family:var(--head);font-size:.8rem;color:#fca5a5;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.25);border-radius:14px;padding:6px 10px;align-self:center">حذف الشات كله</button>
     <a class="cl" href="memories.html" aria-label="ذكريات" style="white-space:nowrap;font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a>
@@ -291,16 +289,10 @@ function startBirthdayFx(){
 }
 $('bdayClose')?.addEventListener('click',()=>{_fxDismissed=true;$('bdayBanner')?.classList.remove('on2')});
 
-function syncSandyBirthday(name){
-  const el=$('bday');if(!el)return;
-  const isSandy=(name||'').includes('ساندي')||(myChar==='crow');
-  if(!isSandy){el.classList.remove('on2');el.textContent='';stopBirthdayFx();return}
+function syncSandyBirthday(){
   const now=new Date();
   const mmdd=String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const isToday=mmdd===SANDY_BIRTHDAY;
-  el.textContent=isToday?'🎉 Happy Birthday, Sandy! (1/1)':'🎂 عيد ميلاد ساندي: 1/1';
-  el.classList.add('on2');
-  if(isToday)startBirthdayFx();
+  if(mmdd===SANDY_BIRTHDAY)startBirthdayFx();
   else stopBirthdayFx();
 }
 
@@ -335,7 +327,7 @@ document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
   myChar=b.dataset.c;
   try{localStorage.setItem('ow_char',myChar)}catch(e){}
   $('pick').classList.remove('on2');
-  syncSandyBirthday(other&&other.display_name);
+  syncSandyBirthday();
 });
 
 const fmt=d=>new Date(d).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
@@ -943,9 +935,9 @@ async function init(){
   if(!myChar)$('pick').classList.add('on2');
   const {data:ps}=await sb.from('profiles').select('*');
   other=(ps||[]).find(p=>p.id!==me);
-  if(!other){$('em').textContent='الطرف الآخر لسه ما سجّلش دخول.';$('nm').textContent='Our World';syncSandyBirthday('');return}
-  $('nm').textContent=other.display_name||'حبيبي';
-  syncSandyBirthday(other.display_name);
+  if(!other){$('em').textContent='الطرف الآخر لسه ما سجّلش دخول.';$('nm').textContent='Our World';syncSandyBirthday();return}
+  $('nm').textContent=(other.display_name||'ساندي').replace('نورا','ساندي');
+  syncSandyBirthday();
   lastSeen=other.last_seen;status();
   const {data:rows}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(MSG_INIT_LIMIT);
   const ordered=(rows||[]).slice().reverse();
@@ -988,14 +980,14 @@ async function init(){
       if(document.hidden){
         await sb.from('messages').update({delivered_at:new Date().toISOString()}).eq('id',m.id);
         document.title='💬 رسالة جديدة';
-        if('Notification' in window&&Notification.permission==='granted')new Notification(other.display_name||'Our World',{body:preview(m),icon:'icon-192.png'});
+        if('Notification' in window&&Notification.permission==='granted')new Notification((other.display_name||'ساندي').replace('نورا','ساندي'),{body:preview(m),icon:'icon-192.png'});
       }else markRead();
     }
   })
   .subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track({at:Date.now()})});
   ping();setInterval(ping,30000);askNotif();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';syncViewport();markRead();ping();loadCurrentPin();syncSandyBirthday(other&&other.display_name)}else ping()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';syncViewport();markRead();ping();loadCurrentPin();syncSandyBirthday()}else ping()});
 init();
 </script>
 <script src="ring.js"></script>
