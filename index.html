@@ -221,6 +221,7 @@ const SB_KEY='sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 let start=null,timer=null;
+const ZERO_MAIN_COUNTER=true;
 
 const BIRTHDAYS = {
   sandy: { month: 1,  day: 1 },
@@ -268,6 +269,13 @@ async function enter(session){
 }
 function tick(){
   updateBirthdays();
+  if(ZERO_MAIN_COUNTER){
+    $('d').textContent='0';
+    $('h').textContent='0';
+    $('m').textContent='0';
+    $('s').textContent='0';
+    return;
+  }
   if(!start){ $('d').textContent='—'; return }
   let t=Math.max(0,Math.floor((Date.now()-start)/1000));
   $('d').textContent=Math.floor(t/86400);
@@ -307,5 +315,6 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 <script src="home.js"></script>
 <script src="push.js"></script>
 <script src="bgm.js"></script>
-<script src="notify.js"></script></body>
+<script src="notify.js"></script>
+</body>
 </html>
