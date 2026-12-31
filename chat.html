@@ -170,7 +170,7 @@ body.kbd-open #goBottom{bottom:64px}
   <h2>إنت مين؟</h2>
   <div class="row">
     <button data-c="crow"><img src="crow.png" alt=""><span>نبيل</span></button>
-    <button data-c="raccoon"><img src="raccoon.png" alt=""><span>نورا</span></button>
+    <button data-c="raccoon"><img src="raccoon.png" alt=""><span>ساندي</span></button>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -808,7 +808,7 @@ async function init(){
     const btn=$('clearAllBtn');
     btn.style.display='inline-flex';
     btn.onclick=async()=>{
-      if(!confirm('متأكد عايز تحذف الشات كله عندك وعند نورا؟'))return;
+      if(!confirm('متأكد عايز تحذف الشات كله عندك وعند ساندي؟'))return;
       if(!confirm('تأكيد أخير: هيتصفر الشات نهائياً ومش هيرجع.'))return;
       const {error}=await sb.rpc('clear_chat_for_both');
       if(error){alert('تعذر حذف الشات: '+error.message);return}
