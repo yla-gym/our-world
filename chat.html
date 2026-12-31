@@ -27,8 +27,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd b{font-family:var(--head);font-size:1.2rem;display:block}
 .cl{font-size:1.5rem;text-decoration:none;padding:6px 8px}
 #ow-bgm-toggle{display:none!important}
-.hd small{color:var(--mute);font-size:.8rem}
+.hd small{color:var(--mute);font-size:.8rem;display:block}
+.hd .bday{color:var(--rose);font-size:.74rem;margin-top:1px;display:none}
+.hd .bday.on2{display:block}
 .on{color:#86efac!important}
+#bdayFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35;display:none}
+#bdayFx.on2{display:block}
+#bdayBanner{display:none;position:fixed;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:36;
+ align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid rgba(147,197,253,.55);
+ box-shadow:0 12px 32px rgba(0,0,0,.55);backdrop-filter:blur(8px);max-width:92vw;white-space:nowrap}
+#bdayBanner.on2{display:inline-flex;animation:bdayPop .45s ease}
+#bdayBanner .txt{font-family:var(--head);font-size:1rem;letter-spacing:.4px;color:#f8fafc;direction:ltr}
+#bdayBanner .x{color:#cbd5e1;font-size:.95rem;padding:2px 6px}
+@keyframes bdayPop{from{opacity:0;transform:translate(-50%,-10px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .pin-bar{display:none;align-items:center;gap:10px;padding:8px 14px;background:rgba(17,23,34,.96);border-bottom:1px solid #1e293b;cursor:pointer;flex:none;position:relative;z-index:19}
 .pin-bar.on2{display:flex}
 .pin-bar::before{content:'';width:3px;align-self:stretch;border-radius:999px;background:var(--glow);flex:none}
@@ -121,9 +132,14 @@ body.kbd-open #goBottom{bottom:64px}
 </style>
 </head>
 <body>
+<canvas id="bdayFx" aria-hidden="true"></canvas>
+<div id="bdayBanner" role="status" aria-live="polite">
+  <span class="txt">🎆 Happy Birthday, Sandy! 🎂</span>
+  <button type="button" class="x" id="bdayClose" aria-label="إغلاق">✕</button>
+</div>
 <div class="hd">
   <a class="bk" href="index.html" aria-label="رجوع">›</a>
-  <div><b id="nm">...</b><small id="st"></small></div>
+  <div><b id="nm">...</b><small id="st"></small><span class="bday" id="bday"></span></div>
   <div style="margin-inline-start:auto;display:flex;gap:4px;align-items:center">
     <button id="clearAllBtn" type="button" style="display:none;white-space:nowrap;font-family:var(--head);font-size:.8rem;color:#fca5a5;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.25);border-radius:14px;padding:6px 10px;align-self:center">حذف الشات كله</button>
     <a class="cl" href="memories.html" aria-label="ذكريات" style="white-space:nowrap;font-family:var(--head);font-size:.95rem;color:var(--moon);border:1px solid #334155;border-radius:14px;padding:6px 12px;align-self:center">ذكريات</a>
@@ -184,6 +200,109 @@ const STK_LIMIT=12;
 const STK_MAX_VID_BYTES=2.5*1024*1024;
 const MSG_INIT_LIMIT=100;
 const OWNER_EMAIL='nabil1shlala@gmail.com';
+const SANDY_BIRTHDAY='01-01';
+
+let _fxRaf=0,_fxTimer=0,_fxRockets=[],_fxSparks=[],_fxLastLaunch=0,_fxDismissed=false;
+function isSandyBirthdayToday(){
+  const now=new Date();
+  return (now.getMonth()+1)===1&&now.getDate()===1;
+}
+function msUntilEndOfToday(){
+  const now=new Date();
+  const end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59,999);
+  return Math.max(0,end.getTime()-now.getTime());
+}
+function stopBirthdayFx(){
+  if(_fxRaf){cancelAnimationFrame(_fxRaf);_fxRaf=0}
+  if(_fxTimer){clearTimeout(_fxTimer);_fxTimer=0}
+  _fxRockets=[];_fxSparks=[];
+  const cv=$('bdayFx');if(cv){cv.classList.remove('on2');const ctx=cv.getContext('2d');if(ctx)ctx.clearRect(0,0,cv.width,cv.height)}
+  const bn=$('bdayBanner');if(bn)bn.classList.remove('on2');
+}
+function startBirthdayFx(){
+  if(!isSandyBirthdayToday()){stopBirthdayFx();return}
+  const cv=$('bdayFx'),bn=$('bdayBanner');if(!cv||!bn)return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const resize=()=>{
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.floor(window.innerWidth*dpr);
+    cv.height=Math.floor(window.innerHeight*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  resize();
+  cv.classList.add('on2');
+  if(!_fxDismissed)bn.classList.add('on2');
+  const palette=['#60a5fa','#f472b6','#facc15','#34d399','#c084fc','#fb7185','#38bdf8'];
+  const spawnRocket=()=>{
+    const w=window.innerWidth,h=window.innerHeight;
+    _fxRockets.push({
+      x:w*(0.15+Math.random()*0.7),
+      y:h+8,
+      vy:-(6.2+Math.random()*3.2),
+      targetY:h*(0.18+Math.random()*0.34),
+      color:palette[Math.floor(Math.random()*palette.length)]
+    });
+  };
+  const explode=(x,y,color)=>{
+    const count=28+Math.floor(Math.random()*18);
+    for(let i=0;i<count;i++){
+      const ang=(Math.PI*2*i)/count+(Math.random()-0.5)*0.25;
+      const spd=1.6+Math.random()*4.2;
+      _fxSparks.push({
+        x,y,
+        vx:Math.cos(ang)*spd,
+        vy:Math.sin(ang)*spd,
+        alpha:1,
+        decay:0.014+Math.random()*0.016,
+        color:Math.random()<0.25?'#ffffff':color,
+        r:1.8+Math.random()*2
+      });
+    }
+  };
+  const tick=(ts)=>{
+    if(!isSandyBirthdayToday()){stopBirthdayFx();return}
+    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    if(ts-_fxLastLaunch>680){_fxLastLaunch=ts;spawnRocket();if(Math.random()<0.35)setTimeout(spawnRocket,220)}
+    for(let i=_fxRockets.length-1;i>=0;i--){
+      const r=_fxRockets[i];
+      r.y+=r.vy;r.vy*=0.985;
+      ctx.beginPath();ctx.arc(r.x,r.y,2.6,0,Math.PI*2);
+      ctx.fillStyle=r.color;ctx.fill();
+      if(r.y<=r.targetY||r.vy>=-1.1){explode(r.x,r.y,r.color);_fxRockets.splice(i,1)}
+    }
+    for(let i=_fxSparks.length-1;i>=0;i--){
+      const s=_fxSparks[i];
+      s.x+=s.vx;s.y+=s.vy;s.vy+=0.055;s.vx*=0.985;s.alpha-=s.decay;
+      if(s.alpha<=0){_fxSparks.splice(i,1);continue}
+      ctx.globalAlpha=Math.max(0,s.alpha);
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=s.color;ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    _fxRaf=requestAnimationFrame(tick);
+  };
+  if(!_fxRaf){
+    window.addEventListener('resize',resize,{passive:true});
+    spawnRocket();
+    _fxRaf=requestAnimationFrame(tick);
+  }
+  if(_fxTimer)clearTimeout(_fxTimer);
+  _fxTimer=setTimeout(stopBirthdayFx,msUntilEndOfToday()+500);
+}
+$('bdayClose')?.addEventListener('click',()=>{_fxDismissed=true;$('bdayBanner')?.classList.remove('on2')});
+
+function syncSandyBirthday(name){
+  const el=$('bday');if(!el)return;
+  const isSandy=(name||'').includes('ساندي')||(myChar==='crow');
+  if(!isSandy){el.classList.remove('on2');el.textContent='';stopBirthdayFx();return}
+  const now=new Date();
+  const mmdd=String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const isToday=mmdd===SANDY_BIRTHDAY;
+  el.textContent=isToday?'🎉 Happy Birthday, Sandy! (1/1)':'🎂 عيد ميلاد ساندي: 1/1';
+  el.classList.add('on2');
+  if(isToday)startBirthdayFx();
+  else stopBirthdayFx();
+}
 
 function clearUnreadLocal(){
   try{localStorage.setItem(UNREAD_KEY,'0')}catch(e){}
@@ -216,6 +335,7 @@ document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
   myChar=b.dataset.c;
   try{localStorage.setItem('ow_char',myChar)}catch(e){}
   $('pick').classList.remove('on2');
+  syncSandyBirthday(other&&other.display_name);
 });
 
 const fmt=d=>new Date(d).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
@@ -823,8 +943,10 @@ async function init(){
   if(!myChar)$('pick').classList.add('on2');
   const {data:ps}=await sb.from('profiles').select('*');
   other=(ps||[]).find(p=>p.id!==me);
-  if(!other){$('em').textContent='الطرف الآخر لسه ما سجّلش دخول.';$('nm').textContent='Our World';return}
-  $('nm').textContent=other.display_name||'حبيبي';lastSeen=other.last_seen;status();
+  if(!other){$('em').textContent='الطرف الآخر لسه ما سجّلش دخول.';$('nm').textContent='Our World';syncSandyBirthday('');return}
+  $('nm').textContent=other.display_name||'حبيبي';
+  syncSandyBirthday(other.display_name);
+  lastSeen=other.last_seen;status();
   const {data:rows}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(MSG_INIT_LIMIT);
   const ordered=(rows||[]).slice().reverse();
   ordered.forEach(m=>msgs.set(m.id,m));
@@ -873,7 +995,7 @@ async function init(){
   .subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track({at:Date.now()})});
   ping();setInterval(ping,30000);askNotif();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';syncViewport();markRead();ping();loadCurrentPin()}else ping()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='الشات - Our World';syncViewport();markRead();ping();loadCurrentPin();syncSandyBirthday(other&&other.display_name)}else ping()});
 init();
 </script>
 <script src="ring.js"></script>
