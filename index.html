@@ -220,8 +220,8 @@ const SB_URL='https://vipdiusdtyqgedzrbidu.supabase.co';
 const SB_KEY='sb_publishable_WTHGEVPeFGA0YyCFHF6o6g_ymZYXaZ9';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
-const DEFAULT_START='2027-01-01T00:00:00';
-let start=new Date(DEFAULT_START),timer=null;
+const FORCED_START='2027-01-01T00:00:00+02:00';
+let start=new Date(FORCED_START),timer=null;
 const ZERO_MAIN_COUNTER=false;
 
 const BIRTHDAYS = {
@@ -264,7 +264,9 @@ async function enter(session){
   const me=(ps||[]).find(p=>p.id===session.user.id);
   $('adm').classList.toggle('on',me&&me.role==='admin');
   const {data:st}=await sb.from('settings').select('love_start').eq('id',1).single();
-  start=st&&st.love_start?new Date(st.love_start):new Date(DEFAULT_START);
+  const dbStart=st&&st.love_start?new Date(st.love_start):null;
+  const forced=new Date(FORCED_START);
+  start=(!dbStart||dbStart<forced)?forced:dbStart;
   if(start){ const l=new Date(start-start.getTimezoneOffset()*60000).toISOString().slice(0,16); $('dt').value=l; }
   tick(); clearInterval(timer); timer=setInterval(tick,1000);
 }
